@@ -1,5 +1,7 @@
 ﻿using CourseRegistration.BL.Services;
 using CourseRegistration.Entities;
+using Framework.Common;
+using Framework.Common.Exceptions;
 
 namespace CourseRegistration.Window
 {
@@ -20,24 +22,24 @@ namespace CourseRegistration.Window
 
         private void CancelRegistrationButton_Click(object sender, EventArgs e)
         {
-            Registration? selectedRegistration = myRegistrationsGrid.CurrentRow?.DataBoundItem as Registration;
-            
-            if (selectedRegistration == null)
-            {
-                MessageBox.Show("Please select a registration to cancel.");
-                return;
-            }
-
-            DialogResult answer = MessageBox.Show("Are you sure you want to cancel this registration?", "Confirm Selection",
-                MessageBoxButtons.YesNo, MessageBoxIcon.Warning);
-
-            if (answer != DialogResult.Yes)
-            {
-                return;
-            }
-
             try
             {
+                Registration? selectedRegistration = myRegistrationsGrid.CurrentRow?.DataBoundItem as Registration;
+            
+                if (selectedRegistration == null)
+                {
+                    MessageBox.Show("Please select a registration to cancel.");
+                    return;
+                }
+
+                DialogResult answer = MessageBox.Show("Are you sure you want to cancel this registration?", "Confirm Selection",
+                    MessageBoxButtons.YesNo, MessageBoxIcon.Warning);
+
+                if (answer != DialogResult.Yes)
+                {
+                    return;
+                }
+
                 bool cancelled = RegistrationService.Cancel(selectedRegistration.Id);
 
                 if (cancelled)
@@ -47,9 +49,14 @@ namespace CourseRegistration.Window
                 }
                 else MessageBox.Show("Registration could not be cancelled.");
             }
+            catch (BusinessException ex)
+            {
+                MessageBox.Show(ex.Message);
+            }
             catch (Exception ex)
             {
-                MessageBox.Show($"Unexpected error occured: {ex.Message}");
+                LoggingHelper.LogError(LoggingTypes.Exception, "Exception occurred while cancelling the registration. Please refer to exception details.", ex);
+                MessageBox.Show("An error occurred while cancelling the registration. Please contact the system admin.");
             }
         }
     }

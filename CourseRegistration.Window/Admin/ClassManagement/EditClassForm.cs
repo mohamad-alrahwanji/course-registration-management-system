@@ -1,5 +1,7 @@
 ﻿using CourseRegistration.BL.Services;
 using CourseRegistration.Entities;
+using Framework.Common;
+using Framework.Common.Exceptions;
 
 namespace CourseRegistration.Window
 {
@@ -38,55 +40,55 @@ namespace CourseRegistration.Window
 
         private void saveChangesButton_Click(object sender, EventArgs e)
         {
-            if (_class == null) return;
-
-            Course? selectedCourse = courseNameCombo.SelectedItem as Course;
-
-            if (selectedCourse == null)
-            {
-                MessageBox.Show("Please select a course.");
-                return;
-            }
-
-            List<string> days = new List<String>();
-
-            if (sunCheckBox.Checked) days.Add("Sun");
-            if (monCheckBox.Checked) days.Add("Mon");
-            if (tueCheckBox.Checked) days.Add("Tue");
-            if (wedCheckBox.Checked) days.Add("Wed");
-            if (thuCheckBox.Checked) days.Add("Thu");
-            if (friCheckBox.Checked) days.Add("Fri");
-            if (satCheckBox.Checked) days.Add("Sat");
-
-            if (days.Count == 0)
-            {
-                MessageBox.Show("Please select at least one day.");
-                return;
-            }
-
-            if (startTimePicker.Value.TimeOfDay >= endTimePicker.Value.TimeOfDay)
-            {
-                MessageBox.Show("Start time must be before end time.");
-                return;
-            }
-
-            string schedule = $"{string.Join("/", days)} {startTimePicker.Value:h:mm tt} - {endTimePicker.Value:h:mm tt}";
-
-            Class courseClass = new Class
-            {
-                Id = _class.Id,
-                CourseId = selectedCourse.Id,
-                ClassName = classNameTextBox.Text,
-                Instructor = instructorTextBox.Text,
-                Capacity = (int)capacityNumeric.Value,
-                StartDate = startDateTimePicker.Value.Date,
-                EndDate = endDateTimePicker.Value.Date,
-                Schedule = schedule,
-                IsActive = isActiveCheckBox.Checked
-            };
-
             try
             {
+                if (_class == null) return;
+
+                Course? selectedCourse = courseNameCombo.SelectedItem as Course;
+
+                if (selectedCourse == null)
+                {
+                    MessageBox.Show("Please select a course.");
+                    return;
+                }
+
+                List<string> days = new List<String>();
+
+                if (sunCheckBox.Checked) days.Add("Sun");
+                if (monCheckBox.Checked) days.Add("Mon");
+                if (tueCheckBox.Checked) days.Add("Tue");
+                if (wedCheckBox.Checked) days.Add("Wed");
+                if (thuCheckBox.Checked) days.Add("Thu");
+                if (friCheckBox.Checked) days.Add("Fri");
+                if (satCheckBox.Checked) days.Add("Sat");
+
+                if (days.Count == 0)
+                {
+                    MessageBox.Show("Please select at least one day.");
+                    return;
+                }
+
+                if (startTimePicker.Value.TimeOfDay >= endTimePicker.Value.TimeOfDay)
+                {
+                    MessageBox.Show("Start time must be before end time.");
+                    return;
+                }
+
+                string schedule = $"{string.Join("/", days)} {startTimePicker.Value:h:mm tt} - {endTimePicker.Value:h:mm tt}";
+
+                Class courseClass = new Class
+                {
+                    Id = _class.Id,
+                    CourseId = selectedCourse.Id,
+                    ClassName = classNameTextBox.Text,
+                    Instructor = instructorTextBox.Text,
+                    Capacity = (int)capacityNumeric.Value,
+                    StartDate = startDateTimePicker.Value.Date,
+                    EndDate = endDateTimePicker.Value.Date,
+                    Schedule = schedule,
+                    IsActive = isActiveCheckBox.Checked
+                };
+
                 bool changesSaved = ClassService.Edit(courseClass);
 
                 if (changesSaved)
@@ -98,10 +100,16 @@ namespace CourseRegistration.Window
 
                 else MessageBox.Show("Could not save changes.");
             }
+            catch (BusinessException ex)
+            {
+                MessageBox.Show(ex.Message);
+            }
             catch (Exception ex)
             {
-                MessageBox.Show($"Error occured: {ex.Message}");
+                LoggingHelper.LogError(LoggingTypes.Exception, "Exception occurred while saving class changes. Please refer to exception details.", ex);
+                MessageBox.Show("An error occurred while saving class changes. Please contact the system admin.");
             }
+
         }
     }
 }

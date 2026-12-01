@@ -1,5 +1,7 @@
 ﻿using CourseRegistration.BL.Services;
 using CourseRegistration.Entities;
+using Framework.Common;
+using Framework.Common.Exceptions;
 
 namespace CourseRegistration.Window
 {
@@ -25,23 +27,23 @@ namespace CourseRegistration.Window
 
         private void registerClassButton_Click(object sender, EventArgs e)
         {
-            Class? selectedClass = availableClassesGrid.CurrentRow?.DataBoundItem as Class;
-
-            if (selectedClass == null)
+            try 
             {
-                MessageBox.Show("Please select a class to register for.");
-                return;
-            }
+                Class? selectedClass = availableClassesGrid.CurrentRow?.DataBoundItem as Class;
 
-            Registration registration = new Registration
-            {
-                StudentId = _student.Id,
-                ClassId = selectedClass.Id,
-                Schedule = selectedClass.Schedule
-            };
+                if (selectedClass == null)
+                {
+                    MessageBox.Show("Please select a class to register for.");
+                    return;
+                }
 
-            try
-            {
+                Registration registration = new Registration
+                {
+                    StudentId = _student.Id,
+                    ClassId = selectedClass.Id,
+                    Schedule = selectedClass.Schedule
+                };
+            
                 bool registered = RegistrationService.Add(registration);
 
                 if (registered)
@@ -56,38 +58,51 @@ namespace CourseRegistration.Window
                     MessageBox.Show("Could not register for class.");
                 }
             }
-            catch (ArgumentException ex)
+            catch (BusinessException ex)
             {
-                MessageBox.Show($"{ex.Message}");
+                MessageBox.Show(ex.Message);
             }
             catch (Exception ex)
             {
-                MessageBox.Show($"Unexpected error has occured: {ex.Message}");
+                LoggingHelper.LogError(LoggingTypes.Exception, "Exception occurred while registering for the class. Please refer to exception details.", ex);
+                MessageBox.Show("An error occurred while registering for the class. Please contact the system admin.");
             }
         }
 
         private void searchClassTextBox_TextChanged(object sender, EventArgs e)
         {
-            availableClassesGrid.DataSource = ClassService.SearchActive(searchClassTextBox.Text);
+            try
+            {
+                availableClassesGrid.DataSource = ClassService.SearchActive(searchClassTextBox.Text);
+            }
+            catch (BusinessException ex)
+            {
+                MessageBox.Show(ex.Message);
+            }
+            catch (Exception ex)
+            {
+                LoggingHelper.LogError(LoggingTypes.Exception, "Exception occurred while searching for available classes. Please refer to exception details.", ex);
+                MessageBox.Show("An error occurred while searching for available classes. Please contact the system admin.");
+            }
         }
 
         private void CancelRegistrationButton_Click(object sender, EventArgs e)
         {
-            Registration? selectedRegistration = myRegistrationsGrid.CurrentRow?.DataBoundItem as Registration;
-
-            if (selectedRegistration == null)
+            try 
             {
-                MessageBox.Show("Please select a registration to cancel.");
-                return;
-            }
+                Registration? selectedRegistration = myRegistrationsGrid.CurrentRow?.DataBoundItem as Registration;
 
-            DialogResult answer = MessageBox.Show("Are you sure you want to cancel this registration?", "Confirm Selection",
-                MessageBoxButtons.YesNo, MessageBoxIcon.Warning);
+                if (selectedRegistration == null)
+                {
+                    MessageBox.Show("Please select a registration to cancel.");
+                    return;
+                }
 
-            if (answer != DialogResult.Yes) return;
+                DialogResult answer = MessageBox.Show("Are you sure you want to cancel this registration?", "Confirm Selection",
+                    MessageBoxButtons.YesNo, MessageBoxIcon.Warning);
 
-            try
-            {
+                if (answer != DialogResult.Yes) return;
+ 
                 bool cancelled = RegistrationService.Cancel(selectedRegistration.Id);
 
                 if (cancelled)
@@ -103,9 +118,14 @@ namespace CourseRegistration.Window
                     MessageBox.Show("Registration could not be cancelled.");
                 }
             }
+            catch (BusinessException ex)
+            {
+                MessageBox.Show(ex.Message);
+            }
             catch (Exception ex)
             {
-                MessageBox.Show($"Unexpected error occured: {ex.Message}");
+                LoggingHelper.LogError(LoggingTypes.Exception, "Exception occurred while cancelling the registration. Please refer to exception details.", ex);
+                MessageBox.Show("An error occurred while cancelling the registration. Please contact the system admin.");
             }
         }
     }

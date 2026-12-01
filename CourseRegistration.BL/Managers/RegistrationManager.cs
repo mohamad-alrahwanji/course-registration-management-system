@@ -1,6 +1,7 @@
 ﻿using CourseRegistration.Entities;
 using CourseRegistration.DAL.Repositories;
 using CourseRegistration.BL.Helpers;
+using Framework.Common.Exceptions;
 
 namespace CourseRegistration.BL.Managers
 {
@@ -18,20 +19,20 @@ namespace CourseRegistration.BL.Managers
         internal bool Add(Registration registration)
         {
             if (_registrationRepository.Exists(registration.StudentId, registration.ClassId))
-                throw new ArgumentException("You are already registered for this class.");
+                throw new BusinessException("You are already registered for this class.");
 
             if (_registrationRepository.HasActiveRegistrationInCourse(registration.StudentId, registration.ClassId))
-                throw new ArgumentException("You are already registered in another class for this course.");
+                throw new BusinessException("You are already registered in another class for this course.");
 
             List<Registration> activeRegistrations = _registrationRepository.GetActiveByStudentId(registration.StudentId);
 
             foreach (Registration activeRegistration in activeRegistrations)
             {
                 if (ScheduleHelper.SchedulesOverlap(registration.Schedule, activeRegistration.Schedule))
-                    throw new ArgumentException("This class overlaps with another class in your schedule.");
+                    throw new BusinessException("This class overlaps with another class in your schedule.");
             }
 
-            if (!_classRepository.IsAvailable(registration.ClassId)) throw new ArgumentException("Class is no longer available.");
+            if (!_classRepository.IsAvailable(registration.ClassId)) throw new BusinessException("Class is no longer available.");
 
             registration.RegistrationDate = DateTime.Now;
             registration.Status = "Active";

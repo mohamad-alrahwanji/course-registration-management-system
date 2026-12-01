@@ -1,6 +1,7 @@
 ﻿using CourseRegistration.DAL.Repositories;
 using CourseRegistration.Entities;
 using Microsoft.AspNetCore.Identity;
+using Framework.Common.Exceptions;
 
 namespace CourseRegistration.BL.Managers
 {
@@ -21,13 +22,13 @@ namespace CourseRegistration.BL.Managers
 
         internal bool Add(User user, string password)
         {
-            if(string.IsNullOrWhiteSpace(user.Username)) throw new ArgumentException("Username cannot be empty.");
-            if (user.Username.Length > 50) throw new ArgumentException("Username cannot exceed 50 characters.");
-            if (string.IsNullOrWhiteSpace(user.FullName)) throw new ArgumentException("Full Name cannot be empty."); ;
-            if (user.FullName.Length > 100) throw new ArgumentException("Full name cannot exceed 100 characters.");
-            if (UsernameExists(user.Username)) throw new ArgumentException("Username already exists.");
-            if (string.IsNullOrWhiteSpace(password)) throw new ArgumentException("Password is required.");
-            if (password.Length < 8) throw new ArgumentException("Password must be at least 8 characters.");
+            if(string.IsNullOrWhiteSpace(user.Username)) throw new BusinessException("Username cannot be empty.");
+            if (user.Username.Length > 50) throw new BusinessException("Username cannot exceed 50 characters.");
+            if (string.IsNullOrWhiteSpace(user.FullName)) throw new BusinessException("Full Name cannot be empty."); ;
+            if (user.FullName.Length > 100) throw new BusinessException("Full name cannot exceed 100 characters.");
+            if (UsernameExists(user.Username)) throw new BusinessException("Username already exists.");
+            if (string.IsNullOrWhiteSpace(password)) throw new BusinessException("Password is required.");
+            if (password.Length < 8) throw new BusinessException("Password must be at least 8 characters.");
 
             user.PasswordHash = _passwordHasher.HashPassword(user, password);
 
@@ -42,18 +43,18 @@ namespace CourseRegistration.BL.Managers
         internal bool Edit(User user, string newPassword)
         {
 
-            if (string.IsNullOrWhiteSpace(user.Username)) throw new ArgumentException("Username cannot be empty.");
-            if (user.Username.Length > 50) throw new ArgumentException("Username cannot exceed 50 characters.");
-            if (user.Role != "Student" && user.Role != "Administrator") throw new ArgumentException("Invalid role selected.");
-            if (string.IsNullOrWhiteSpace(user.FullName)) throw new ArgumentException("Full Name cannot be empty."); ;
-            if (user.FullName.Length > 100) throw new ArgumentException("Full name cannot exceed 100 characters.");
-            if (_userRepository.UsernameExists(user.Username, user.Id)) throw new ArgumentException("Username already exists.");
+            if (string.IsNullOrWhiteSpace(user.Username)) throw new BusinessException("Username cannot be empty.");
+            if (user.Username.Length > 50) throw new BusinessException("Username cannot exceed 50 characters.");
+            if (user.Role != "Student" && user.Role != "Administrator") throw new BusinessException("Invalid role selected.");
+            if (string.IsNullOrWhiteSpace(user.FullName)) throw new BusinessException("Full Name cannot be empty."); ;
+            if (user.FullName.Length > 100) throw new BusinessException("Full name cannot exceed 100 characters.");
+            if (_userRepository.UsernameExists(user.Username, user.Id)) throw new BusinessException("Username already exists.");
 
             bool changePassword = !string.IsNullOrWhiteSpace(newPassword);
 
             if (changePassword)
             {
-                if (newPassword.Length < 8) throw new ArgumentException("New password must be at least 8 characters.");
+                if (newPassword.Length < 8) throw new BusinessException("New password must be at least 8 characters.");
 
                 user.PasswordHash = _passwordHasher.HashPassword(user, newPassword);
             }
@@ -76,17 +77,17 @@ namespace CourseRegistration.BL.Managers
         internal User Login(string username, string password)
         {
             if (string.IsNullOrWhiteSpace(username) || string.IsNullOrWhiteSpace(password))
-                throw new ArgumentException("Username and Password are required.");
+                throw new BusinessException("Username and Password are required.");
 
             User? user = _userRepository.GetByUsername(username);
 
-            if (user == null) throw new ArgumentException("Invalid username or password.");
+            if (user == null) throw new BusinessException("Invalid username or password.");
 
-            if (user.IsActive == false) throw new ArgumentException("This account is inactive.");
+            if (user.IsActive == false) throw new BusinessException("This account is inactive.");
 
             PasswordVerificationResult result = _passwordHasher.VerifyHashedPassword(user, user.PasswordHash, password);
 
-            if (result == PasswordVerificationResult.Failed) throw new ArgumentException("Invalid username or password.");
+            if (result == PasswordVerificationResult.Failed) throw new BusinessException("Invalid username or password.");
 
             return user;
         }

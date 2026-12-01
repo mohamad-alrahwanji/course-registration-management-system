@@ -1,5 +1,7 @@
 ﻿using CourseRegistration.BL.Services;
 using CourseRegistration.Entities;
+using Framework.Common;
+using Framework.Common.Exceptions;
 
 namespace CourseRegistration.Window
 {
@@ -32,17 +34,20 @@ namespace CourseRegistration.Window
                 dashboard.ShowDialog(this);
 
                 passwordTextBox.Clear();
+            }
+            catch (BusinessException ex)
+            {
+                MessageBox.Show(ex.Message);
+            }
+            catch (Exception ex)
+            {
+                LoggingHelper.LogError(LoggingTypes.Exception, "Exception occurred while logging in. Please refer to exception details.", ex);
+                MessageBox.Show("An error occurred while logging in. Please contact the system admin.");
+            }
+            finally
+            {
                 Show();
             }
-            catch (ArgumentException ex)
-            {
-                MessageBox.Show($"{ex.Message}");
-            }
-            catch
-            {
-                MessageBox.Show("An unknown error has occured. Please try again later.");
-            }
-
         }
 
         private void showPasswordCheckBox_CheckedChanged(object sender, EventArgs e)

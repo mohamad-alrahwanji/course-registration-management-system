@@ -1,6 +1,7 @@
 ﻿using CourseRegistration.Entities;
 using CourseRegistration.DAL.Repositories;
 using CourseRegistration.BL.Helpers;
+using Framework.Common.Exceptions;
 
 namespace CourseRegistration.BL.Managers
 {
@@ -19,13 +20,13 @@ namespace CourseRegistration.BL.Managers
 
         internal bool Add(Class courseClass)
         {
-            if (string.IsNullOrWhiteSpace(courseClass.ClassName)) throw new ArgumentException("Class name can not be empty.");
-            if (courseClass.ClassName.Length > 50) throw new ArgumentException("Class name can not exceed 50 characters.");
-            if (string.IsNullOrWhiteSpace(courseClass.Instructor)) throw new ArgumentException("Instructor can not be empty.");
-            if (courseClass.Instructor.Length > 50) throw new ArgumentException("Instructor can not exceed 50 characters.");
-            if (courseClass.Capacity <= 0) throw new ArgumentException("Capacity can not be negative.");
-            if (courseClass.StartDate >= courseClass.EndDate) throw new ArgumentException("Start Date must be before End Date");
-            if (string.IsNullOrWhiteSpace(courseClass.Schedule)) throw new ArgumentException("Schedule can not be empty.");
+            if (string.IsNullOrWhiteSpace(courseClass.ClassName)) throw new BusinessException("Class name can not be empty.");
+            if (courseClass.ClassName.Length > 50) throw new BusinessException("Class name can not exceed 50 characters.");
+            if (string.IsNullOrWhiteSpace(courseClass.Instructor)) throw new BusinessException("Instructor can not be empty.");
+            if (courseClass.Instructor.Length > 50) throw new BusinessException("Instructor can not exceed 50 characters.");
+            if (courseClass.Capacity <= 0) throw new BusinessException("Capacity can not be negative.");
+            if (courseClass.StartDate >= courseClass.EndDate) throw new BusinessException("Start Date must be before End Date");
+            if (string.IsNullOrWhiteSpace(courseClass.Schedule)) throw new BusinessException("Schedule can not be empty.");
 
             List<Class> classes = _classRepository.GetAll();
 
@@ -37,7 +38,7 @@ namespace CourseRegistration.BL.Managers
 
                 if (courseClass.IsActive && existingClass.IsActive && sameInstructor && datesOverlap
                     && ScheduleHelper.SchedulesOverlap(courseClass.Schedule, existingClass.Schedule))
-                    throw new ArgumentException("This instructor already has another class at this time.");
+                    throw new BusinessException("This instructor already has another class at this time.");
             }
 
             return _classRepository.Add(courseClass);
@@ -50,13 +51,13 @@ namespace CourseRegistration.BL.Managers
 
         internal bool Edit(Class courseClass)
         {
-            if (string.IsNullOrWhiteSpace(courseClass.ClassName)) throw new ArgumentException("Class name can not be empty.");
-            if (courseClass.ClassName.Length > 50) throw new ArgumentException("Class name can not exceed 50 characters.");
-            if (string.IsNullOrWhiteSpace(courseClass.Instructor)) throw new ArgumentException("Instructor can not be empty.");
-            if (courseClass.Instructor.Length > 50) throw new ArgumentException("Instructor can not exceed 50 characters.");
-            if (courseClass.Capacity <= 0) throw new ArgumentException("Capacity can not be negative.");
-            if (courseClass.StartDate >= courseClass.EndDate) throw new ArgumentException("Start Date must be before End Date");
-            if (string.IsNullOrWhiteSpace(courseClass.Schedule)) throw new ArgumentException("Schedule can not be empty.");
+            if (string.IsNullOrWhiteSpace(courseClass.ClassName)) throw new BusinessException("Class name can not be empty.");
+            if (courseClass.ClassName.Length > 50) throw new BusinessException("Class name can not exceed 50 characters.");
+            if (string.IsNullOrWhiteSpace(courseClass.Instructor)) throw new BusinessException("Instructor can not be empty.");
+            if (courseClass.Instructor.Length > 50) throw new BusinessException("Instructor can not exceed 50 characters.");
+            if (courseClass.Capacity <= 0) throw new BusinessException("Capacity can not be negative.");
+            if (courseClass.StartDate >= courseClass.EndDate) throw new BusinessException("Start Date must be before End Date");
+            if (string.IsNullOrWhiteSpace(courseClass.Schedule)) throw new BusinessException("Schedule can not be empty.");
 
             List<Class> classes = _classRepository.GetAll();
 
@@ -70,7 +71,7 @@ namespace CourseRegistration.BL.Managers
 
                 if (courseClass.IsActive && existingClass.IsActive && sameInstructor && datesOverlap
                     && ScheduleHelper.SchedulesOverlap(courseClass.Schedule, existingClass.Schedule))
-                    throw new ArgumentException("This instructor already has another class at this time.");
+                    throw new BusinessException("This instructor already has another class at this time.");
             }
 
             return _classRepository.Edit(courseClass);

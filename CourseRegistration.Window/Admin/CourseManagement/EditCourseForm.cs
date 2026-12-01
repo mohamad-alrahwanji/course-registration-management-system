@@ -1,5 +1,7 @@
 ﻿using CourseRegistration.BL.Services;
 using CourseRegistration.Entities;
+using Framework.Common;
+using Framework.Common.Exceptions;
 
 namespace CourseRegistration.Window
 {
@@ -26,20 +28,21 @@ namespace CourseRegistration.Window
 
         private void saveChangesButton_Click(object sender, EventArgs e)
         {
-            if (_course == null) return;
+            try 
+            { 
+                if (_course == null) return;
 
-            Course course = new Course
-            {
-                Id = _course.Id,
-                CourseCode = courseCodeTextBox.Text,
-                CourseName = courseNameTextBox.Text,
-                CreditHours = (int)creditHoursNumeric.Value,
-                Description = string.IsNullOrWhiteSpace(descriptionTextBox.Text) ? null : descriptionTextBox.Text,
-                IsActive = isActiveCheckBox.Checked
-            };
+                Course course = new Course
+                {
+                    Id = _course.Id,
+                    CourseCode = courseCodeTextBox.Text,
+                    CourseName = courseNameTextBox.Text,
+                    CreditHours = (int)creditHoursNumeric.Value,
+                    Description = string.IsNullOrWhiteSpace(descriptionTextBox.Text) ? null : descriptionTextBox.Text,
+                    IsActive = isActiveCheckBox.Checked
+                };
 
-            try
-            {
+            
                 bool changesSaved = CourseService.Edit(course);
 
                 if (changesSaved)
@@ -51,11 +54,15 @@ namespace CourseRegistration.Window
 
                 else MessageBox.Show("Could not save changes.");
             }
+            catch (BusinessException ex)
+            {
+                MessageBox.Show(ex.Message);
+            }
             catch (Exception ex)
             {
-                MessageBox.Show($"Error occured: {ex.Message}");
+                LoggingHelper.LogError(LoggingTypes.Exception, "Exception occurred while saving course changes. Please refer to exception details.", ex);
+                MessageBox.Show("An error occurred while saving course changes. Please contact the system admin.");
             }
-
         }
     }
 }

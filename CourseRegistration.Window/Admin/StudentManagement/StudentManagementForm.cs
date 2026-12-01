@@ -1,5 +1,7 @@
 ﻿using CourseRegistration.BL.Services;
 using CourseRegistration.Entities;
+using Framework.Common;
+using Framework.Common.Exceptions;
 
 namespace CourseRegistration.Window
 {
@@ -16,29 +18,41 @@ namespace CourseRegistration.Window
 
         private void searchStudentsTextBox_TextChanged(object sender, EventArgs e)
         {
-            studentsGrid.DataSource = StudentService.Search(studentsSearchTextBox.Text);
+            try
+            {
+                studentsGrid.DataSource = StudentService.Search(studentsSearchTextBox.Text);
+            }
+            catch (BusinessException ex)
+            {
+                MessageBox.Show(ex.Message);
+            }
+            catch (Exception ex)
+            {
+                LoggingHelper.LogError(LoggingTypes.Exception, "Exception occurred while searching for students. Please refer to exception details.", ex);
+                MessageBox.Show("An error occurred while searching for students. Please contact the system admin.");
+            }
         }
 
         private void deleteStudentButton_Click(object sender, EventArgs e)
         {
-            Student? selectedStudent = studentsGrid.CurrentRow?.DataBoundItem as Student;
+            try 
+            { 
+                Student? selectedStudent = studentsGrid.CurrentRow?.DataBoundItem as Student;
 
-            if (selectedStudent == null)
-            {
-                MessageBox.Show("Please select a student to delete.");
-                return;
-            }
+                if (selectedStudent == null)
+                {
+                    MessageBox.Show("Please select a student to delete.");
+                    return;
+                }
 
-            DialogResult answer = MessageBox.Show($"Are you sure you want to delete {selectedStudent.FullName}'s account?", "Confirm deletion",
-                MessageBoxButtons.YesNo, MessageBoxIcon.Warning);
+                DialogResult answer = MessageBox.Show($"Are you sure you want to delete {selectedStudent.FullName}'s account?", "Confirm deletion",
+                    MessageBoxButtons.YesNo, MessageBoxIcon.Warning);
 
-            if (answer != DialogResult.Yes)
-            {
-                return;
-            }
-
-            try
-            {
+                if (answer != DialogResult.Yes)
+                {
+                    return;
+                }
+            
                 bool isDeleted = StudentService.Delete(selectedStudent);
 
                 if (isDeleted)
@@ -51,28 +65,45 @@ namespace CourseRegistration.Window
                     MessageBox.Show("Student could not be deleted. Refresh and try again.");
                 }
             }
+            catch (BusinessException ex)
+            {
+                MessageBox.Show(ex.Message);
+            }
             catch (Exception ex)
             {
-                MessageBox.Show($"An unexpected error occurred: {ex.Message}");
+                LoggingHelper.LogError(LoggingTypes.Exception, "Exception occurred while deleting the student. Please refer to exception details.", ex);
+                MessageBox.Show("An error occurred while deleting the student. Please contact the system admin.");
             }
         }
 
         private void editStudentButton_Click(object sender, EventArgs e)
         {
-            Student? selectedStudent = studentsGrid.CurrentRow?.DataBoundItem as Student;
-
-            if (selectedStudent == null)
+            try
             {
-                MessageBox.Show("Please select a student to edit.");
-                return;
+                Student? selectedStudent = studentsGrid.CurrentRow?.DataBoundItem as Student;
+
+                if (selectedStudent == null)
+                {
+                    MessageBox.Show("Please select a student to edit.");
+                    return;
+                }
+
+                EditStudentForm editForm = new EditStudentForm(selectedStudent);
+                DialogResult result = editForm.ShowDialog(this);
+
+                if (result == DialogResult.OK)
+                {
+                    studentsGrid.DataSource = StudentService.Search(studentsSearchTextBox.Text);
+                }
             }
-
-            EditStudentForm editForm = new EditStudentForm(selectedStudent);
-            DialogResult result = editForm.ShowDialog(this);
-
-            if (result == DialogResult.OK)
+            catch (BusinessException ex)
             {
-                studentsGrid.DataSource = StudentService.Search(studentsSearchTextBox.Text);
+                MessageBox.Show(ex.Message);
+            }
+            catch (Exception ex)
+            {
+                LoggingHelper.LogError(LoggingTypes.Exception, "Exception occurred while editing the student. Please refer to exception details.", ex);
+                MessageBox.Show("An error occurred while editing the student. Please contact the system admin.");
             }
         }
     }

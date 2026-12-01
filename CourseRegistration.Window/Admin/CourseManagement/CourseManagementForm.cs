@@ -1,5 +1,7 @@
 using CourseRegistration.BL.Services;
 using CourseRegistration.Entities;
+using Framework.Common;
+using Framework.Common.Exceptions;
 
 namespace CourseRegistration.Window
 {
@@ -14,17 +16,18 @@ namespace CourseRegistration.Window
 
         private void addCourseButton_Click(object sender, EventArgs e)
         {
-            Course course = new Course
+            try 
             {
-                CourseCode = courseCodeTextBox.Text,
-                CourseName = courseNameTextBox.Text,
-                CreditHours = (int)creditHoursNumeric.Value,
-                Description = string.IsNullOrWhiteSpace(descriptionTextBox.Text) ? null : descriptionTextBox.Text,
-                IsActive = isActiveCheckBox.Checked
-            };
+                Course course = new Course
+                {
+                    CourseCode = courseCodeTextBox.Text,
+                    CourseName = courseNameTextBox.Text,
+                    CreditHours = (int)creditHoursNumeric.Value,
+                    Description = string.IsNullOrWhiteSpace(descriptionTextBox.Text) ? null : descriptionTextBox.Text,
+                    IsActive = isActiveCheckBox.Checked
+                };
 
-            try
-            {
+            
                 bool added = CourseService.Add(course);
 
                 if (added)
@@ -35,34 +38,38 @@ namespace CourseRegistration.Window
 
                 else MessageBox.Show("The course could not be added.");
             }
-
-            catch (ArgumentException ex)
+            catch (BusinessException ex)
             {
                 MessageBox.Show(ex.Message);
             }
-
+            catch (Exception ex)
+            {
+                LoggingHelper.LogError(LoggingTypes.Exception, "Exception occurred while adding the course. Please refer to exception details.", ex);
+                MessageBox.Show("An error occurred while adding the course. Please contact the system admin.");
+            }
         }
 
         private void deleteCourseButton_Click(object sender, EventArgs e)
         {
-            Course? selectedCourse = coursesGrid.CurrentRow?.DataBoundItem as Course;
+            try 
+            { 
+                Course? selectedCourse = coursesGrid.CurrentRow?.DataBoundItem as Course;
 
-            if (selectedCourse == null)
-            {
-                MessageBox.Show("Please select a course to delete.");
-                return;
-            }
+                if (selectedCourse == null)
+                {
+                    MessageBox.Show("Please select a course to delete.");
+                    return;
+                }
 
-            DialogResult answer = MessageBox.Show($"Are you sure you want to delete {selectedCourse.CourseName}?", "Confirm deletion",
-                MessageBoxButtons.YesNo, MessageBoxIcon.Warning);
+                DialogResult answer = MessageBox.Show($"Are you sure you want to delete {selectedCourse.CourseName}?", "Confirm deletion",
+                    MessageBoxButtons.YesNo, MessageBoxIcon.Warning);
 
-            if (answer != DialogResult.Yes)
-            {
-                return;
-            }
+                if (answer != DialogResult.Yes)
+                {
+                    return;
+                }
 
-            try
-            {
+            
                 bool isDeleted = CourseService.Delete(selectedCourse);
 
                 if (isDeleted)
@@ -73,33 +80,62 @@ namespace CourseRegistration.Window
 
                 else MessageBox.Show("Course could not be deleted.");
             }
+            catch (BusinessException ex)
+            {
+                MessageBox.Show(ex.Message);
+            }
             catch (Exception ex)
             {
-                MessageBox.Show($"An unexpected error occured: {ex.Message}");
+                LoggingHelper.LogError(LoggingTypes.Exception, "Exception occurred while deleting the course. Please refer to exception details.", ex);
+                MessageBox.Show("An error occurred while deleting the course. Please contact the system admin.");
             }
         }
 
         private void editCourseButton_Click(object sender, EventArgs e)
         {
-            Course? selectedCourse = coursesGrid.CurrentRow?.DataBoundItem as Course;
-            if (selectedCourse == null)
+            try
             {
-                MessageBox.Show("Please select a course to edit.");
-                return;
+                Course? selectedCourse = coursesGrid.CurrentRow?.DataBoundItem as Course;
+                if (selectedCourse == null)
+                {
+                    MessageBox.Show("Please select a course to edit.");
+                    return;
+                }
+
+                EditCourseForm editCourseForm = new EditCourseForm(selectedCourse);
+                DialogResult result = editCourseForm.ShowDialog(this);
+
+                if (result == DialogResult.OK)
+                {
+                    coursesGrid.DataSource = CourseService.Search(courseSearchTextBox.Text);
+                }
             }
-
-            EditCourseForm editCourseForm = new EditCourseForm(selectedCourse);
-            DialogResult result = editCourseForm.ShowDialog(this);
-
-            if (result == DialogResult.OK)
+            catch (BusinessException ex)
             {
-                coursesGrid.DataSource = CourseService.Search(courseSearchTextBox.Text);
+                MessageBox.Show(ex.Message);
+            }
+            catch (Exception ex)
+            {
+                LoggingHelper.LogError(LoggingTypes.Exception, "Exception occurred while editing the course. Please refer to exception details.", ex);
+                MessageBox.Show("An error occurred while editing the course. Please contact the system admin.");
             }
         }
 
         private void courseSearchTextBox_TextChanged(object sender, EventArgs e)
         {
-            coursesGrid.DataSource = CourseService.Search(courseSearchTextBox.Text);
+            try
+            {
+                coursesGrid.DataSource = CourseService.Search(courseSearchTextBox.Text);
+            }
+            catch (BusinessException ex)
+            {
+                MessageBox.Show(ex.Message);
+            }
+            catch (Exception ex)
+            {
+                LoggingHelper.LogError(LoggingTypes.Exception, "Exception occurred while searching for courses. Please refer to exception details.", ex);
+                MessageBox.Show("An error occurred while searching for courses. Please contact the system admin.");
+            }
         }
     }
 }

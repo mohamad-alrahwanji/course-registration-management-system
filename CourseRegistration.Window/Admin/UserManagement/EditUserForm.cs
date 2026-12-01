@@ -1,5 +1,7 @@
 ﻿using CourseRegistration.BL.Services;
 using CourseRegistration.Entities;
+using Framework.Common;
+using Framework.Common.Exceptions;
 
 namespace CourseRegistration.Window
 {
@@ -21,25 +23,25 @@ namespace CourseRegistration.Window
 
         private void saveChangesButton_Click(object sender, EventArgs e)
         {
-            if (_user == null) return;
-
-            if (newPasswordTextBox.Text != confirmPasswordTextBox.Text)
-            {
-                MessageBox.Show("Passwords do not match.");
-                return;
-            }
-
-            User user = new User
-            {
-                Id = _user.Id,
-                Username = usernameTextBox.Text,
-                FullName = fullNameTextBox.Text,
-                Role = roleCombo.Text,
-                IsActive = isActiveCheckBox.Checked
-            };
-
             try
             {
+                if (_user == null) return;
+
+                if (newPasswordTextBox.Text != confirmPasswordTextBox.Text)
+                {
+                    MessageBox.Show("Passwords do not match.");
+                    return;
+                }
+
+                User user = new User
+                {
+                    Id = _user.Id,
+                    Username = usernameTextBox.Text,
+                    FullName = fullNameTextBox.Text,
+                    Role = roleCombo.Text,
+                    IsActive = isActiveCheckBox.Checked
+                };
+
                 bool changesSaved = UserService.Edit(user, newPasswordTextBox.Text);
 
                 if (changesSaved)
@@ -53,9 +55,14 @@ namespace CourseRegistration.Window
                     MessageBox.Show("Could not save changes.");
                 }
             }
+            catch (BusinessException ex)
+            {
+                MessageBox.Show(ex.Message);
+            }
             catch (Exception ex)
             {
-                MessageBox.Show($"Error ocurred: {ex.Message}");
+                LoggingHelper.LogError(LoggingTypes.Exception, "Exception occurred while saving user changes. Please refer to exception details.", ex);
+                MessageBox.Show("An error occurred while saving user changes. Please contact the system admin.");
             }
         }
     }

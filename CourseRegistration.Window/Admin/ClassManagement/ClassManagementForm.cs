@@ -1,5 +1,7 @@
-﻿using CourseRegistration.Entities;
-using CourseRegistration.BL.Services;
+﻿using CourseRegistration.BL.Services;
+using CourseRegistration.Entities;
+using Framework.Common;
+using Framework.Common.Exceptions;
 
 namespace CourseRegistration.Window
 {
@@ -80,13 +82,15 @@ namespace CourseRegistration.Window
                     MessageBox.Show("Class could not be added.");
                 }
             }
-            catch (ArgumentException ex)
+            catch (BusinessException ex)
             {
-                MessageBox.Show($"{ex.Message}");
+                MessageBox.Show(ex.Message);
             }
+
             catch (Exception ex)
             {
-                MessageBox.Show($"Unknown error has occured: {ex.Message}");
+                LoggingHelper.LogError(LoggingTypes.Exception, "Exception occurred while adding the class. Please refer to exception details.", ex);
+                MessageBox.Show($"An error occured while adding your class. Please contact the system admin.");
             }
             
         }
@@ -122,34 +126,63 @@ namespace CourseRegistration.Window
 
                 else MessageBox.Show("Class could not be deleted.");
             }
+            catch (BusinessException ex)
+            {
+                MessageBox.Show(ex.Message);
+            }
             catch (Exception ex)
             {
-                MessageBox.Show($"An unexpected error occured: {ex.Message}");
+                LoggingHelper.LogError(LoggingTypes.Exception, "Exception occurred while deleting the class. Please refer to exception details.", ex);
+                MessageBox.Show("An error occurred while deleting the class. Please contact the system admin.");
             }
         }
 
         private void editClassButton_Click(object sender, EventArgs e)
         {
-            Class? selectedClass = classGridView.CurrentRow?.DataBoundItem as Class;
-
-            if (selectedClass == null)
+            try
             {
-                MessageBox.Show("Please select a class to edit.");
-                return;
+                Class? selectedClass = classGridView.CurrentRow?.DataBoundItem as Class;
+
+                if (selectedClass == null)
+                {
+                    MessageBox.Show("Please select a class to edit.");
+                    return;
+                }
+
+                EditClassForm editClassForm = new EditClassForm(selectedClass);
+                DialogResult result = editClassForm.ShowDialog(this);
+
+                if (result == DialogResult.OK)
+                {
+                    classGridView.DataSource = ClassService.Search(classSearchTextBox.Text);
+                }
             }
-
-            EditClassForm editClassForm = new EditClassForm(selectedClass);
-            DialogResult result = editClassForm.ShowDialog(this);
-
-            if(result == DialogResult.OK)
+            catch (BusinessException ex)
             {
-                classGridView.DataSource = ClassService.Search(classSearchTextBox.Text);
+                MessageBox.Show(ex.Message);
+            }
+            catch (Exception ex)
+            {
+                LoggingHelper.LogError(LoggingTypes.Exception, "Exception occurred while editing the class. Please refer to exception details.", ex);
+                MessageBox.Show("An error occurred while editing the class. Please contact the system admin.");
             }
         }
 
         private void searchTextBox_TextChanged(object sender, EventArgs e)
         {
-            classGridView.DataSource = ClassService.Search(classSearchTextBox.Text);
+            try
+            {
+                classGridView.DataSource = ClassService.Search(classSearchTextBox.Text);
+            }
+            catch (BusinessException ex)
+            {
+                MessageBox.Show(ex.Message);
+            }
+            catch (Exception ex)
+            {
+                LoggingHelper.LogError(LoggingTypes.Exception, "Exception occurred while searching for classes. Please refer to exception details.", ex);
+                MessageBox.Show("An error occurred while searching for classes. Please contact the system admin.");
+            }
         }
     }
 }

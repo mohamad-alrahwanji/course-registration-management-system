@@ -1,5 +1,7 @@
 ﻿using CourseRegistration.BL.Services;
 using CourseRegistration.Entities;
+using Framework.Common;
+using Framework.Common.Exceptions;
 
 namespace CourseRegistration.Window
 {
@@ -21,76 +23,112 @@ namespace CourseRegistration.Window
 
         private void CourseCombo_SelectedIndexChanged(object sender, EventArgs e)
         {
-            Course? course = courseCombo.SelectedItem as Course;
-
-            if (course == null)
+            try
             {
-                ReportsGridView.DataSource = ClassService.GetAll();
-                classCombo.DataSource = null;
-                return;
-            }
+                Course? course = courseCombo.SelectedItem as Course;
 
-            List<Class> classes = ClassService.GetByCourseId(course.Id);
-
-            ReportsGridView.DataSource = classes;
-
-            List<string> classNames = new List<string>();
-
-            foreach (Class courseClass in classes)
-            {
-                if (!classNames.Contains(courseClass.ClassName))
+                if (course == null)
                 {
-                    classNames.Add(courseClass.ClassName);
+                    ReportsGridView.DataSource = ClassService.GetAll();
+                    classCombo.DataSource = null;
+                    return;
                 }
-            }
 
-            classCombo.DataSource = classNames;
-            classCombo.SelectedIndex = -1;
+                List<Class> classes = ClassService.GetByCourseId(course.Id);
+
+                ReportsGridView.DataSource = classes;
+
+                List<string> classNames = new List<string>();
+
+                foreach (Class courseClass in classes)
+                {
+                    if (!classNames.Contains(courseClass.ClassName))
+                    {
+                        classNames.Add(courseClass.ClassName);
+                    }
+                }
+
+                classCombo.DataSource = classNames;
+                classCombo.SelectedIndex = -1;
+            }
+            catch (BusinessException ex)
+            {
+                MessageBox.Show(ex.Message);
+            }
+            catch (Exception ex)
+            {
+                LoggingHelper.LogError(LoggingTypes.Exception, "Exception occurred while filtering classes by course. Please refer to exception details.", ex);
+                MessageBox.Show("An error occurred while filtering classes by course. Please contact the system admin.");
+            }
         }
 
         private void viewRegisteredStudentsButton_Click(object sender, EventArgs e)
         {
-            Class? selectedClass = ReportsGridView.CurrentRow?.DataBoundItem as Class;
-
-            if (selectedClass == null)
+            try
             {
-                MessageBox.Show("Please select a class");
-                return;
-            }
+                Class? selectedClass = ReportsGridView.CurrentRow?.DataBoundItem as Class;
 
-            ClassRegistrationsForm classRegistrationsForm = new ClassRegistrationsForm(selectedClass);
-            classRegistrationsForm.ShowDialog(this);
+                if (selectedClass == null)
+                {
+                    MessageBox.Show("Please select a class");
+                    return;
+                }
+
+                ClassRegistrationsForm classRegistrationsForm = new ClassRegistrationsForm(selectedClass);
+                classRegistrationsForm.ShowDialog(this);
+            }
+            catch (BusinessException ex)
+            {
+                MessageBox.Show(ex.Message);
+            }
+            catch (Exception ex)
+            {
+                LoggingHelper.LogError(LoggingTypes.Exception, "Exception occurred while viewing registered students. Please refer to exception details.", ex);
+                MessageBox.Show("An error occurred while viewing registered students. Please contact the system admin.");
+            }
         }
 
         private void classCombo_SelectedIndexChanged(object sender, EventArgs e)
         {
-            Course? selectedCourse = courseCombo.SelectedItem as Course;
-
-            if (selectedCourse == null)
+            try
             {
-                ReportsGridView.DataSource = ClassService.GetAll();
-                return;
-            }
+                Course? selectedCourse = courseCombo.SelectedItem as Course;
 
-            List<Class> classes = ClassService.GetByCourseId(selectedCourse.Id);
-
-            if (classCombo.SelectedIndex == -1)
-            {
-                ReportsGridView.DataSource = classes;
-                return;
-            }
-
-            List<Class> filteredClasses = new List<Class>();
-
-            foreach (Class courseClass in classes)
-            {
-                if (courseClass.ClassName == classCombo.Text)
+                if (selectedCourse == null)
                 {
-                    filteredClasses.Add(courseClass);
+                    ReportsGridView.DataSource = ClassService.GetAll();
+                    return;
                 }
-            }
 
-            ReportsGridView.DataSource = filteredClasses;
+                List<Class> classes = ClassService.GetByCourseId(selectedCourse.Id);
+
+                if (classCombo.SelectedIndex == -1)
+                {
+                    ReportsGridView.DataSource = classes;
+                    return;
+                }
+
+                List<Class> filteredClasses = new List<Class>();
+
+                foreach (Class courseClass in classes)
+                {
+                    if (courseClass.ClassName == classCombo.Text)
+                    {
+                        filteredClasses.Add(courseClass);
+                    }
+                }
+
+                ReportsGridView.DataSource = filteredClasses;
+            }
+            catch (BusinessException ex)
+            {
+                MessageBox.Show(ex.Message);
+            }
+            catch (Exception ex)
+            {
+                LoggingHelper.LogError(LoggingTypes.Exception, "Exception occurred while filtering classes by name. Please refer to exception details.", ex);
+                MessageBox.Show("An error occurred while filtering classes by name. Please contact the system admin.");
+            }
         }
     }
 }

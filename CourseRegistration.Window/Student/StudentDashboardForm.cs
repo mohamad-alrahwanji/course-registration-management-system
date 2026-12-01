@@ -1,5 +1,7 @@
 ﻿using CourseRegistration.BL.Services;
 using CourseRegistration.Entities;
+using Framework.Common;
+using Framework.Common.Exceptions;
 
 namespace CourseRegistration.Window
 {
@@ -18,21 +20,57 @@ namespace CourseRegistration.Window
 
         private void BrowsesClassesButton_Click(object sender, EventArgs e)
         {
-            BrowseClassesForm availableClassesForm = new BrowseClassesForm(_currentStudent);
-            availableClassesForm.ShowDialog(this);
+            try
+            {
+                BrowseClassesForm availableClassesForm = new BrowseClassesForm(_currentStudent);
+                availableClassesForm.ShowDialog(this);
+            }
+            catch (BusinessException ex)
+            {
+                MessageBox.Show(ex.Message);
+            }
+            catch (Exception ex)
+            {
+                LoggingHelper.LogError(LoggingTypes.Exception, "Exception occurred while opening available classes. Please refer to exception details.", ex);
+                MessageBox.Show("An error occurred while opening available classes. Please contact the system admin.");
+            }
         }
 
         private void registrationHistoryButton_Click(object sender, EventArgs e)
         {
-            RegistrationHistoryForm registrationHistoryForm = new RegistrationHistoryForm(_currentStudent);
-            registrationHistoryForm.ShowDialog(this);
+            try
+            {
+                RegistrationHistoryForm registrationHistoryForm = new RegistrationHistoryForm(_currentStudent);
+                registrationHistoryForm.ShowDialog(this);
+            }
+            catch (BusinessException ex)
+            {
+                MessageBox.Show(ex.Message);
+            }
+            catch (Exception ex)
+            {
+                LoggingHelper.LogError(LoggingTypes.Exception, "Exception occurred while opening registration history. Please refer to exception details.", ex);
+                MessageBox.Show("An error occurred while opening registration history. Please contact the system admin.");
+            }
         }
 
         private void myProfileButton_Click(object sender, EventArgs e)
         {
-            Student student = StudentService.GetByUserId(_currentUser.Id);
-            MyProfileForm profileForm = new MyProfileForm(student);
-            profileForm.ShowDialog(this);
+            try
+            {
+                Student student = StudentService.GetByUserId(_currentUser.Id);
+                MyProfileForm profileForm = new MyProfileForm(student);
+                profileForm.ShowDialog(this);
+            }
+            catch (BusinessException ex)
+            {
+                MessageBox.Show(ex.Message);
+            }
+            catch (Exception ex)
+            {
+                LoggingHelper.LogError(LoggingTypes.Exception, "Exception occurred while opening the student profile. Please refer to exception details.", ex);
+                MessageBox.Show("An error occurred while opening your profile. Please contact the system admin.");
+            }
         }
     }
 }

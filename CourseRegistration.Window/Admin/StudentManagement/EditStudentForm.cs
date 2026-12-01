@@ -1,5 +1,7 @@
 ﻿using CourseRegistration.BL.Services;
 using CourseRegistration.Entities;
+using Framework.Common;
+using Framework.Common.Exceptions;
 
 namespace CourseRegistration.Window
 {
@@ -22,31 +24,31 @@ namespace CourseRegistration.Window
 
         private void saveChangesButton_Click(object sender, EventArgs e)
         {
-            Student student = new Student
+            try 
             {
-                Id = _student.Id,
-                UserId = _student.UserId,
-                StudentNumber = studentNumberTextBox.Text,
-                Email = emailTextBox.Text,
-                Phone = phoneTextBox.Text,
-            };
+                Student student = new Student
+                {
+                    Id = _student.Id,
+                    UserId = _student.UserId,
+                    StudentNumber = studentNumberTextBox.Text,
+                    Email = emailTextBox.Text,
+                    Phone = phoneTextBox.Text,
+                };
 
-            User user = new User
-            {
-                Id = _student.UserId,
-                Username = stdUsernameTextBox.Text,
-                FullName = stdFullNameTextBox.Text,
-                IsActive = stdIsActiveCheckBox.Checked,
-            };
+                User user = new User
+                {
+                    Id = _student.UserId,
+                    Username = stdUsernameTextBox.Text,
+                    FullName = stdFullNameTextBox.Text,
+                    IsActive = stdIsActiveCheckBox.Checked,
+                };
 
-            if (stdNewPasswordTextBox.Text != stdConfirmPasswordTextBox.Text)
-            {
-                MessageBox.Show("Passwords do not match.");
-                return;
-            }
-
-            try
-            {
+                if (stdNewPasswordTextBox.Text != stdConfirmPasswordTextBox.Text)
+                {
+                    MessageBox.Show("Passwords do not match.");
+                    return;
+                }
+            
                 bool changesSaved = StudentService.Edit(student, user, stdNewPasswordTextBox.Text);
 
                 if(changesSaved)
@@ -60,9 +62,14 @@ namespace CourseRegistration.Window
                     MessageBox.Show("Changes could not be saved.");
                 }
             }
-            catch (Exception ex) 
+            catch (BusinessException ex)
             {
-                MessageBox.Show($"Error occured: {ex.Message}");
+                MessageBox.Show(ex.Message);
+            }
+            catch (Exception ex)
+            {
+                LoggingHelper.LogError(LoggingTypes.Exception, "Exception occurred while saving student changes. Please refer to exception details.", ex);
+                MessageBox.Show("An error occurred while saving student changes. Please contact the system admin.");
             }
         }
     }

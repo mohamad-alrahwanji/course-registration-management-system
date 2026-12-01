@@ -1,5 +1,6 @@
 ﻿using CourseRegistration.Entities;
 using Framework.Common;
+using Framework.Common.Exceptions;
 using Microsoft.Data.SqlClient;
 
 namespace CourseRegistration.DAL.DataProviders
@@ -8,158 +9,219 @@ namespace CourseRegistration.DAL.DataProviders
     {
         internal static List<Course> GetAll()
         {
-            List<Course> courses = new List<Course>();
-            using SqlConnection connection = new(SQLServerHelper.DbConnectionString);
-            connection.Open();
-
-            using SqlCommand command = new("Select Id, CourseCode, CourseName, CreditHours, Description, IsActive From Courses", connection);
-            using SqlDataReader reader = command.ExecuteReader();
-
-            while(reader.Read())
+            try
             {
-                Course course = new Course
+                List<Course> courses = new List<Course>();
+                using SqlConnection connection = new(SQLServerHelper.DbConnectionString);
+                connection.Open();
+
+                using SqlCommand command = new("Select Id, CourseCode, CourseName, CreditHours, Description, IsActive From Courses", connection);
+                using SqlDataReader reader = command.ExecuteReader();
+
+                while (reader.Read())
                 {
-                    Id = (int)reader["Id"],
-                    CourseCode = (string)reader["CourseCode"],
-                    CourseName = (string)reader["CourseName"],
-                    CreditHours = (int)reader["CreditHours"],
-                    Description = reader["Description"] == DBNull.Value ? null : (string)reader["Description"], // If it's null in DB, then assign the C# null
-                    IsActive = (bool)reader["IsActive"]
-                };
+                    Course course = new Course
+                    {
+                        Id = (int)reader["Id"],
+                        CourseCode = (string)reader["CourseCode"],
+                        CourseName = (string)reader["CourseName"],
+                        CreditHours = (int)reader["CreditHours"],
+                        Description = reader["Description"] == DBNull.Value ? null : (string)reader["Description"], // If it's null in DB, then assign the C# null
+                        IsActive = (bool)reader["IsActive"]
+                    };
 
-                courses.Add(course);
+                    courses.Add(course);
+                }
+
+                return courses;
             }
-
-            return courses;
+            catch (Exception ex)
+            {
+                throw new DataProviderException("SQL error occurred while retrieving courses. Please refer to exception details.", ex);
+            }
         }
 
         internal static bool Add(Course course)
         {
-            using SqlConnection connection = new(SQLServerHelper.DbConnectionString);
-            connection.Open();
+            try
+            {
+                using SqlConnection connection = new(SQLServerHelper.DbConnectionString);
+                connection.Open();
 
-            using SqlCommand command = new("INSERT INTO Courses (CourseCode, CourseName, CreditHours, Description, IsActive) " +
-                "VALUES (@CourseCode, @CourseName, @CreditHours, @Description, @IsActive)", connection);
+                using SqlCommand command = new("INSERT INTO Courses (CourseCode, CourseName, CreditHours, Description, IsActive) " +
+                    "VALUES (@CourseCode, @CourseName, @CreditHours, @Description, @IsActive)", connection);
 
-            command.Parameters.AddWithValue("@CourseCode", course.CourseCode);
-            command.Parameters.AddWithValue("@CourseName", course.CourseName);
-            command.Parameters.AddWithValue("@CreditHours", course.CreditHours);
-            command.Parameters.AddWithValue("@Description", (object?)course.Description ?? DBNull.Value);
-            command.Parameters.AddWithValue("@IsActive", course.IsActive);
+                command.Parameters.AddWithValue("@CourseCode", course.CourseCode);
+                command.Parameters.AddWithValue("@CourseName", course.CourseName);
+                command.Parameters.AddWithValue("@CreditHours", course.CreditHours);
+                command.Parameters.AddWithValue("@Description", (object?)course.Description ?? DBNull.Value);
+                command.Parameters.AddWithValue("@IsActive", course.IsActive);
 
-            int affectedRows = command.ExecuteNonQuery();
+                int affectedRows = command.ExecuteNonQuery();
 
-            return affectedRows == 1;
-
+                return affectedRows == 1;
+            }
+            catch (Exception ex)
+            {
+                throw new DataProviderException("SQL error occurred while adding the course. Please refer to exception details.", ex);
+            }
         }
 
         internal static bool CourseCodeExists(string courseCode)
         {
-            using SqlConnection connection = new(SQLServerHelper.DbConnectionString);
-            connection.Open();
-            
-            using SqlCommand command = new("Select Count(*) from Courses Where CourseCode = @CourseCode", connection);
-            command.Parameters.AddWithValue("@CourseCode", courseCode);
+            try
+            {
+                using SqlConnection connection = new(SQLServerHelper.DbConnectionString);
+                connection.Open();
 
-            return Convert.ToInt32(command.ExecuteScalar()) != 0;
+                using SqlCommand command = new("Select Count(*) from Courses Where CourseCode = @CourseCode", connection);
+                command.Parameters.AddWithValue("@CourseCode", courseCode);
+
+                return Convert.ToInt32(command.ExecuteScalar()) != 0;
+            }
+            catch (Exception ex)
+            {
+                throw new DataProviderException("SQL error occurred while checking whether the course code exists. Please refer to exception details.", ex);
+            }
         }
 
         internal static bool CourseNameExists(string courseName)
         {
-            using SqlConnection connection = new(SQLServerHelper.DbConnectionString);
-            connection.Open();
+            try
+            {
+                using SqlConnection connection = new(SQLServerHelper.DbConnectionString);
+                connection.Open();
 
-            using SqlCommand command = new("Select Count(*) from Courses Where CourseName = @CourseName", connection);
-            command.Parameters.AddWithValue("@CourseName", courseName);
+                using SqlCommand command = new("Select Count(*) from Courses Where CourseName = @CourseName", connection);
+                command.Parameters.AddWithValue("@CourseName", courseName);
 
-            return Convert.ToInt32(command.ExecuteScalar()) != 0;
+                return Convert.ToInt32(command.ExecuteScalar()) != 0;
+            }
+            catch (Exception ex)
+            {
+                throw new DataProviderException("SQL error occurred while checking whether the course name exists. Please refer to exception details.", ex);
+            }
         }
 
         internal static bool Delete(int courseId)
         {
-            using SqlConnection connection = new(SQLServerHelper.DbConnectionString);
-            connection.Open();
+            try
+            {
+                using SqlConnection connection = new(SQLServerHelper.DbConnectionString);
+                connection.Open();
 
-            using SqlCommand command = new("Delete From Courses Where Id = @Id", connection);
-            command.Parameters.AddWithValue("@Id", courseId);
+                using SqlCommand command = new("Delete From Courses Where Id = @Id", connection);
+                command.Parameters.AddWithValue("@Id", courseId);
 
-            return command.ExecuteNonQuery() == 1;
+                return command.ExecuteNonQuery() == 1;
+            }
+            catch (Exception ex)
+            {
+                throw new DataProviderException("SQL error occurred while deleting the course. Please refer to exception details.", ex);
+            }
         }
 
         internal static bool Edit(Course course)
         {
-            using SqlConnection connection = new(SQLServerHelper.DbConnectionString);
-            connection.Open();
+            try
+            {
+                using SqlConnection connection = new(SQLServerHelper.DbConnectionString);
+                connection.Open();
 
-            using SqlCommand command = new("Update Courses Set" +
-                " CourseCode = @CourseCode, CourseName = @CourseName, CreditHours = @CreditHours, Description = @Description, IsActive = @IsActive" +
-                " Where Id = @Id", connection);
+                using SqlCommand command = new("Update Courses Set" +
+                    " CourseCode = @CourseCode, CourseName = @CourseName, CreditHours = @CreditHours, Description = @Description, IsActive = @IsActive" +
+                    " Where Id = @Id", connection);
 
-            command.Parameters.AddWithValue("@CourseCode", course.CourseCode);
-            command.Parameters.AddWithValue("@CourseName", course.CourseName);
-            command.Parameters.AddWithValue("@CreditHours", course.CreditHours);
-            command.Parameters.AddWithValue("@Description", (object?)course.Description ?? DBNull.Value);
-            command.Parameters.AddWithValue("@IsActive", course.IsActive);
-            command.Parameters.AddWithValue("@Id", course.Id);
+                command.Parameters.AddWithValue("@CourseCode", course.CourseCode);
+                command.Parameters.AddWithValue("@CourseName", course.CourseName);
+                command.Parameters.AddWithValue("@CreditHours", course.CreditHours);
+                command.Parameters.AddWithValue("@Description", (object?)course.Description ?? DBNull.Value);
+                command.Parameters.AddWithValue("@IsActive", course.IsActive);
+                command.Parameters.AddWithValue("@Id", course.Id);
 
-            return command.ExecuteNonQuery() == 1;
+                return command.ExecuteNonQuery() == 1;
+            }
+            catch (Exception ex)
+            {
+                throw new DataProviderException("SQL error occurred while editing the course. Please refer to exception details.", ex);
+            }
         }
 
         internal static bool CourseCodeExists(string courseCode, int excludedCourseId)
         {
-            using SqlConnection connection = new(SQLServerHelper.DbConnectionString);
-            connection.Open();
+            try
+            {
+                using SqlConnection connection = new(SQLServerHelper.DbConnectionString);
+                connection.Open();
 
-            using SqlCommand command = new("Select Count(*) from Courses Where CourseCode = @CourseCode And Id <> @Id", connection);
-            command.Parameters.AddWithValue("@CourseCode", courseCode);
-            command.Parameters.AddWithValue("@Id", excludedCourseId);
+                using SqlCommand command = new("Select Count(*) from Courses Where CourseCode = @CourseCode And Id <> @Id", connection);
+                command.Parameters.AddWithValue("@CourseCode", courseCode);
+                command.Parameters.AddWithValue("@Id", excludedCourseId);
 
-            return Convert.ToInt32(command.ExecuteScalar()) != 0;
+                return Convert.ToInt32(command.ExecuteScalar()) != 0;
+            }
+            catch (Exception ex)
+            {
+                throw new DataProviderException("SQL error occurred while checking whether the course code exists. Please refer to exception details.", ex);
+            }
         }
 
         internal static bool CourseNameExists(string courseName, int excludedCourseId)
         {
-            using SqlConnection connection = new(SQLServerHelper.DbConnectionString);
-            connection.Open();
+            try
+            {
+                using SqlConnection connection = new(SQLServerHelper.DbConnectionString);
+                connection.Open();
 
-            using SqlCommand command = new("Select Count(*) from Courses Where CourseName = @CourseName And Id <> @Id", connection);
-            command.Parameters.AddWithValue("@CourseName", courseName);
-            command.Parameters.AddWithValue("@Id", excludedCourseId);
+                using SqlCommand command = new("Select Count(*) from Courses Where CourseName = @CourseName And Id <> @Id", connection);
+                command.Parameters.AddWithValue("@CourseName", courseName);
+                command.Parameters.AddWithValue("@Id", excludedCourseId);
 
-            return Convert.ToInt32(command.ExecuteScalar()) != 0;
+                return Convert.ToInt32(command.ExecuteScalar()) != 0;
+            }
+            catch (Exception ex)
+            {
+                throw new DataProviderException("SQL error occurred while checking whether the course name exists. Please refer to exception details.", ex);
+            }
         }
 
         internal static List<Course> Search(string searchText)
         {
-            List<Course> courses = new List<Course>();
-
-            using SqlConnection connection = new(SQLServerHelper.DbConnectionString);
-            connection.Open();
-
-            using SqlCommand command = new("Select Id, CourseCode, CourseName, CreditHours, Description, IsActive From Courses" +
-                " Where CourseName Like @Search Or CourseCode Like @Search", connection);
-
-            command.Parameters.AddWithValue("@Search", $"%{searchText}%");
-
-            using SqlDataReader reader = command.ExecuteReader();
-
-            while (reader.Read())
+            try
             {
-                Course course = new Course
+                List<Course> courses = new List<Course>();
+
+                using SqlConnection connection = new(SQLServerHelper.DbConnectionString);
+                connection.Open();
+
+                using SqlCommand command = new("Select Id, CourseCode, CourseName, CreditHours, Description, IsActive From Courses" +
+                    " Where CourseName Like @Search Or CourseCode Like @Search", connection);
+
+                command.Parameters.AddWithValue("@Search", $"%{searchText}%");
+
+                using SqlDataReader reader = command.ExecuteReader();
+
+                while (reader.Read())
                 {
-                    Id = (int)reader["Id"],
-                    CourseCode = (string)reader["CourseCode"],
-                    CourseName = (string)reader["CourseName"],
-                    CreditHours = (int)reader["CreditHours"],
-                    Description = reader["Description"] == DBNull.Value ? null : (string)reader["Description"],
-                    IsActive = (bool)reader["IsActive"]
-                };
+                    Course course = new Course
+                    {
+                        Id = (int)reader["Id"],
+                        CourseCode = (string)reader["CourseCode"],
+                        CourseName = (string)reader["CourseName"],
+                        CreditHours = (int)reader["CreditHours"],
+                        Description = reader["Description"] == DBNull.Value ? null : (string)reader["Description"],
+                        IsActive = (bool)reader["IsActive"]
+                    };
 
-                courses.Add(course);
+                    courses.Add(course);
+                }
+
+                return courses;
             }
-
-            return courses;
+            catch (Exception ex)
+            {
+                throw new DataProviderException("SQL error occurred while searching for courses. Please refer to exception details.", ex);
+            }
         }
-
     }
 }

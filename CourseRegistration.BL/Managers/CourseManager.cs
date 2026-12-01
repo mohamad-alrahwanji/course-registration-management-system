@@ -1,6 +1,7 @@
 ﻿using CourseRegistration.DAL.Repositories;
 using CourseRegistration.Entities;
 using System.Text.RegularExpressions;
+using Framework.Common.Exceptions;
 
 namespace CourseRegistration.BL.Managers
 {
@@ -24,13 +25,13 @@ namespace CourseRegistration.BL.Managers
 
             bool isCourseCodeValid = Regex.IsMatch(course.CourseCode, @"^[A-Z]{2}[0-9]{3}$");
 
-            if (!isCourseCodeValid) throw new ArgumentException("Course code format must be 2 uppercase letters followed by 3 digits.");
-            if (course.CourseName == null) throw new ArgumentException("Course name cannot be null.");
-            if (course.CreditHours < 0 || course.CreditHours > 15) throw new ArgumentException("Credit Hours must be between 0 and 15.");
-            if (course.CourseName.Length > 100) throw new ArgumentException("Course name cannot exceed 100 characters.");
-            if (course.Description?.Length > 255) throw new ArgumentException("Description cannot exceed 255 characters.");
-            if (_courseRepository.CourseCodeExists(course.CourseCode)) throw new ArgumentException($"Course code {course.CourseCode} already exists.");
-            if (_courseRepository.CourseNameExists(course.CourseName)) throw new ArgumentException($"Course name {course.CourseName} already exists.");
+            if (!isCourseCodeValid) throw new BusinessException("Course code format must be 2 uppercase letters followed by 3 digits.");
+            if (string.IsNullOrWhiteSpace(course.CourseName)) throw new BusinessException("Course name cannot be empty.");
+            if (course.CreditHours < 0 || course.CreditHours > 15) throw new BusinessException("Credit Hours must be between 0 and 15.");
+            if (course.CourseName.Length > 100) throw new BusinessException("Course name cannot exceed 100 characters.");
+            if (course.Description?.Length > 255) throw new BusinessException("Description cannot exceed 255 characters.");
+            if (_courseRepository.CourseCodeExists(course.CourseCode)) throw new BusinessException($"Course code {course.CourseCode} already exists.");
+            if (_courseRepository.CourseNameExists(course.CourseName)) throw new BusinessException($"Course name {course.CourseName} already exists.");
 
             return _courseRepository.Add(course);
         }
@@ -44,12 +45,13 @@ namespace CourseRegistration.BL.Managers
         {
             bool isCourseCodeValid = Regex.IsMatch(course.CourseCode, @"^[A-Z]{2}[0-9]{3}$");
 
-            if (!isCourseCodeValid) throw new ArgumentException("Course code format must be 2 uppercase letters followed by 3 digits.");
-            if (course.CreditHours < 0 || course.CreditHours > 15) throw new ArgumentException("Credit Hours must be between 0 and 15.");
-            if (course.CourseName.Length > 100) throw new ArgumentException("Course name cannot exceed 100 characters.");
-            if (course.Description?.Length > 255) throw new ArgumentException("Description cannot exceed 255 characters.");
-            if (_courseRepository.CourseCodeExists(course.CourseCode, course.Id)) throw new ArgumentException($"Course code {course.CourseCode} already exists.");
-            if (_courseRepository.CourseNameExists(course.CourseName, course.Id)) throw new ArgumentException($"Course name {course.CourseName} already exists.");
+            if (!isCourseCodeValid) throw new BusinessException("Course code format must be 2 uppercase letters followed by 3 digits.");
+            if (string.IsNullOrWhiteSpace(course.CourseName)) throw new BusinessException("Course name cannot be empty.");
+            if (course.CreditHours < 0 || course.CreditHours > 15) throw new BusinessException("Credit Hours must be between 0 and 15.");
+            if (course.CourseName.Length > 100) throw new BusinessException("Course name cannot exceed 100 characters.");
+            if (course.Description?.Length > 255) throw new BusinessException("Description cannot exceed 255 characters.");
+            if (_courseRepository.CourseCodeExists(course.CourseCode, course.Id)) throw new BusinessException($"Course code {course.CourseCode} already exists.");
+            if (_courseRepository.CourseNameExists(course.CourseName, course.Id)) throw new BusinessException($"Course name {course.CourseName} already exists.");
 
             return _courseRepository.Edit(course);
         }

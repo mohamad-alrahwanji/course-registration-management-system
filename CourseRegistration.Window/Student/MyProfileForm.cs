@@ -1,5 +1,7 @@
 ﻿using CourseRegistration.BL.Services;
 using CourseRegistration.Entities;
+using Framework.Common;
+using Framework.Common.Exceptions;
 
 namespace CourseRegistration.Window
 {
@@ -21,14 +23,14 @@ namespace CourseRegistration.Window
 
         private void saveChangesButton_Click(object sender, EventArgs e)
         {
-            if(!string.IsNullOrWhiteSpace(newPasswordTextBox.Text) && newPasswordTextBox.Text != confirmPasswordTextBox.Text)
+            try 
             {
-                MessageBox.Show("Passwords do not match.");
-                return;
-            }
+                if(!string.IsNullOrWhiteSpace(newPasswordTextBox.Text) && newPasswordTextBox.Text != confirmPasswordTextBox.Text)
+                {
+                    MessageBox.Show("Passwords do not match.");
+                    return;
+                }
 
-            try
-            {
                 Student student = new Student
                 {
                     Id = _student.Id,
@@ -49,9 +51,14 @@ namespace CourseRegistration.Window
 
                 MessageBox.Show("Profile updated successfully.");
             }
-            catch (ArgumentException ex)
+            catch (BusinessException ex)
             {
                 MessageBox.Show(ex.Message);
+            }
+            catch (Exception ex)
+            {
+                LoggingHelper.LogError(LoggingTypes.Exception, "Exception occurred while updating the student profile. Please refer to exception details.", ex);
+                MessageBox.Show("An error occurred while updating your profile. Please contact the system admin.");
             }
         }
     }
