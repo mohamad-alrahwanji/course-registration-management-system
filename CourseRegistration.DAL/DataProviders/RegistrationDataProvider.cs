@@ -2,6 +2,8 @@
 using Framework.Common;
 using Framework.Common.Exceptions;
 using Microsoft.Data.SqlClient;
+using Framework.Common.Results;
+using System.Data;
 
 namespace CourseRegistration.DAL.DataProviders
 {
@@ -27,6 +29,33 @@ namespace CourseRegistration.DAL.DataProviders
             catch (Exception ex)
             {
                 throw new DataProviderException("SQL error occurred while adding the registration. Please refer to exception details.", ex);
+            }
+        }
+
+        internal static ValidationResult Validate(int studentId, int classId)
+        {
+            try
+            {
+                using SqlConnection connection = new(SQLServerHelper.DbConnectionString);
+                connection.Open();
+
+                using SqlCommand command = new("SP_RegistrationValidate", connection);
+                command.CommandType = CommandType.StoredProcedure;
+
+                command.Parameters.AddWithValue("@StudentId", studentId);
+                command.Parameters.AddWithValue("@ClassId", classId);
+
+                SqlParameter flagParameter = new("@FlagNo", SqlDbType.NVarChar, 50);
+                flagParameter.Direction = ParameterDirection.Output;
+                command.Parameters.Add(flagParameter);
+
+                command.ExecuteNonQuery();
+
+                return SQLServerHelper.GetValidationResult(flagParameter, connection);
+            }
+            catch (Exception ex)
+            {
+                throw new DataProviderException("SQL error occurred while validating the registration. Please refer to exception details.", ex);
             }
         }
 

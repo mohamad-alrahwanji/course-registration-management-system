@@ -1,12 +1,14 @@
 ﻿using CourseRegistration.DAL.DataProviders;
 using CourseRegistration.Entities;
-
+using Framework.Common.Results;
 
 namespace CourseRegistration.DAL.Repositories
 {
     public class RegistrationRepository : RepositoryBase<Registration>
     {
         public bool Add(Registration registration) => RegistrationDataProvider.Add(registration);
+
+        public ValidationResult Validate(int studentId, int classId) => RegistrationDataProvider.Validate(studentId, classId);
 
         public List<Registration> GetByStudentId(int studentId) => RegistrationDataProvider.GetByStudentId(studentId);
 

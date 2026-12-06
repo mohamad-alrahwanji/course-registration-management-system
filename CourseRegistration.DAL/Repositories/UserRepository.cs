@@ -1,5 +1,6 @@
 ﻿using CourseRegistration.Entities;
 using CourseRegistration.DAL.DataProviders;
+using Framework.Common.Results;
 
 namespace CourseRegistration.DAL.Repositories
 {
@@ -8,6 +9,10 @@ namespace CourseRegistration.DAL.Repositories
         public List<User> GetAll() => UserDataProvider.GetAll();
 
         public bool Add(User user) => UserDataProvider.Add(user);
+
+        public ValidationResult Validate(User user) => UserDataProvider.Validate(user);
+
+        public ValidationResult ValidateLogin(string username) => UserDataProvider.ValidateLogin(username);
 
         public bool UsernameExists(string username) => UserDataProvider.UsernameExists(username);
 

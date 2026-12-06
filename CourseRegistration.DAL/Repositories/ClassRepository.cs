@@ -1,5 +1,6 @@
 ﻿using CourseRegistration.Entities;
 using CourseRegistration.DAL.DataProviders;
+using Framework.Common.Results;
 
 namespace CourseRegistration.DAL.Repositories
 {
@@ -13,6 +14,11 @@ namespace CourseRegistration.DAL.Repositories
         public bool Add(Class courseClass)
         {
             return ClassDataProvider.Add(courseClass);
+        }
+
+        public ValidationResult Validate(Class courseClass)
+        {
+            return ClassDataProvider.Validate(courseClass);
         }
 
         public bool Delete(int classId)

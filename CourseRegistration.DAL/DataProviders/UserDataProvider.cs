@@ -2,6 +2,8 @@
 using Framework.Common;
 using Framework.Common.Exceptions;
 using Microsoft.Data.SqlClient;
+using Framework.Common.Results;
+using System.Data;
 
 namespace CourseRegistration.DAL.DataProviders
 {
@@ -62,6 +64,59 @@ namespace CourseRegistration.DAL.DataProviders
             catch (Exception ex)
             {
                 throw new DataProviderException("SQL error occurred while adding the user. Please refer to exception details.", ex);
+            }
+        }
+
+        internal static ValidationResult Validate(User user)
+        {
+            try
+            {
+                using SqlConnection connection = new(SQLServerHelper.DbConnectionString);
+                connection.Open();
+
+                using SqlCommand command = new("SP_UserValidate", connection);
+                command.CommandType = CommandType.StoredProcedure;
+
+                command.Parameters.AddWithValue("@UserId", user.Id);
+                command.Parameters.AddWithValue("@Username", user.Username);
+
+                SqlParameter flagParameter = new("@FlagNo", SqlDbType.NVarChar, 50);
+                flagParameter.Direction = ParameterDirection.Output;
+                command.Parameters.Add(flagParameter);
+
+                command.ExecuteNonQuery();
+
+                return SQLServerHelper.GetValidationResult(flagParameter, connection);
+            }
+            catch (Exception ex)
+            {
+                throw new DataProviderException("SQL error occurred while validating the user. Please refer to exception details.", ex);
+            }
+        }
+
+        internal static ValidationResult ValidateLogin(string username)
+        {
+            try
+            {
+                using SqlConnection connection = new(SQLServerHelper.DbConnectionString);
+                connection.Open();
+
+                using SqlCommand command = new("SP_LoginValidate", connection);
+                command.CommandType = CommandType.StoredProcedure;
+
+                command.Parameters.AddWithValue("@Username", username);
+
+                SqlParameter flagParameter = new("@FlagNo", SqlDbType.NVarChar, 50);
+                flagParameter.Direction = ParameterDirection.Output;
+                command.Parameters.Add(flagParameter);
+
+                command.ExecuteNonQuery();
+
+                return SQLServerHelper.GetValidationResult(flagParameter, connection);
+            }
+            catch (Exception ex)
+            {
+                throw new DataProviderException("SQL error occurred while validating login. Please refer to exception details.", ex);
             }
         }
 

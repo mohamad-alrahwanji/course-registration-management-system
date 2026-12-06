@@ -2,10 +2,8 @@
 using Framework.Common;
 using Framework.Common.Exceptions;
 using Microsoft.Data.SqlClient;
-using System;
-using System.Collections.Generic;
-using System.Reflection.PortableExecutable;
-using System.Text;
+using Framework.Common.Results;
+using System.Data;
 
 namespace CourseRegistration.DAL.DataProviders;
 
@@ -78,6 +76,37 @@ internal static class ClassDataProvider
         catch (Exception ex)
         {
             throw new DataProviderException("SQL error occurred while adding the class. Please refer to exception details.", ex);
+        }
+    }
+
+    internal static ValidationResult Validate(Class courseClass)
+    {
+        try
+        {
+            using SqlConnection connection = new(SQLServerHelper.DbConnectionString);
+            connection.Open();
+
+            using SqlCommand command = new("SP_ClassValidate", connection);
+            command.CommandType = CommandType.StoredProcedure;
+
+            command.Parameters.AddWithValue("@ClassId", courseClass.Id);
+            command.Parameters.AddWithValue("@Instructor", courseClass.Instructor);
+            command.Parameters.AddWithValue("@StartDate", courseClass.StartDate);
+            command.Parameters.AddWithValue("@EndDate", courseClass.EndDate);
+            command.Parameters.AddWithValue("@Schedule", courseClass.Schedule);
+            command.Parameters.AddWithValue("@IsActive", courseClass.IsActive);
+
+            SqlParameter flagParameter = new("@FlagNo", SqlDbType.NVarChar, 50);
+            flagParameter.Direction = ParameterDirection.Output;
+            command.Parameters.Add(flagParameter);
+
+            command.ExecuteNonQuery();
+
+            return SQLServerHelper.GetValidationResult(flagParameter, connection);
+        }
+        catch (Exception ex)
+        {
+            throw new DataProviderException("SQL error occurred while validating the class. Please refer to exception details.", ex);
         }
     }
 
