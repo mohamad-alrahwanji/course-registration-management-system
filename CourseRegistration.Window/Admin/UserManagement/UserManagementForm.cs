@@ -2,6 +2,8 @@
 using CourseRegistration.Entities;
 using Framework.Common;
 using Framework.Common.Exceptions;
+using Framework.Common.Results;
+using System.Text.RegularExpressions;
 
 namespace CourseRegistration.Window
 {
@@ -23,31 +25,70 @@ namespace CourseRegistration.Window
 
         private void AddAdminButton_Click(object sender, EventArgs e)
         {
-            try 
+            try
             {
-                if (adminPasswordTextBox.Text != adminConfirmPasswordTextBox.Text)
+                UserWithPassword user = new UserWithPassword
+                {
+                    Username = adminUsernameTextBox.Text,
+                    FullName = adminFullNameTextBox.Text,
+                    Role = "Administrator",
+                    IsActive = adminIsActiveCheckBox.Checked,
+                    Password = adminPasswordTextBox.Text
+                };
+
+                if (string.IsNullOrWhiteSpace(user.Username))
+                {
+                    MessageBox.Show("Username cannot be empty.");
+                    return;
+                }
+
+                if (user.Username.Length > 50)
+                {
+                    MessageBox.Show("Username cannot exceed 50 characters.");
+                    return;
+                }
+
+                if (string.IsNullOrWhiteSpace(user.FullName))
+                {
+                    MessageBox.Show("Full name cannot be empty.");
+                    return;
+                }
+
+                if (user.FullName.Length > 100)
+                {
+                    MessageBox.Show("Full name cannot exceed 100 characters.");
+                    return;
+                }
+
+                if (string.IsNullOrWhiteSpace(user.Password))
+                {
+                    MessageBox.Show("Password is required.");
+                    return;
+                }
+
+                if (user.Password.Length < 8)
+                {
+                    MessageBox.Show("Password must be at least 8 characters.");
+                    return;
+                }
+
+                if (user.Password != adminConfirmPasswordTextBox.Text)
                 {
                     MessageBox.Show("Passwords do not match.");
                     return;
                 }
 
-                User user = new User
-                {
-                    Username = adminUsernameTextBox.Text,
-                    FullName = adminFullNameTextBox.Text,
-                    Role = "Administrator",
-                    IsActive = adminIsActiveCheckBox.Checked
-                };
+                TransactionResult result = UserService.Add(user);
 
-                bool added = UserService.Add(user, adminPasswordTextBox.Text);
-
-                if (added)
+                if (result.IsSucceeded)
                 {
                     MessageBox.Show("Admin added successfully.");
                     usersGrid.DataSource = UserService.Search(userSearchTextBox.Text);
                 }
-                else MessageBox.Show("Admin could not be added.");
-
+                else
+                {
+                    MessageBox.Show(result.Errors?.FirstOrDefault()?.Message ?? "Admin could not be added.");
+                }
             }
             catch (BusinessException ex)
             {
@@ -116,7 +157,7 @@ namespace CourseRegistration.Window
 
         private void deleteUserButton_Click(object sender, EventArgs e)
         {
-            try 
+            try
             {
                 User? selectedUser = usersGrid.CurrentRow?.DataBoundItem as User;
 
@@ -137,16 +178,17 @@ namespace CourseRegistration.Window
 
                 if (answer != DialogResult.Yes) return;
 
-            
-                bool isDeleted = UserService.Delete(selectedUser);
+                TransactionResult result = UserService.Delete(selectedUser);
 
-                if (isDeleted)
+                if (result.IsSucceeded)
                 {
                     usersGrid.DataSource = UserService.Search(userSearchTextBox.Text);
                     MessageBox.Show("User has been deleted successfully.");
                 }
-
-                else MessageBox.Show("User could not be deleted.");
+                else
+                {
+                    MessageBox.Show(result.Errors?.FirstOrDefault()?.Message ?? "User could not be deleted.");
+                }
             }
             catch (BusinessException ex)
             {
@@ -161,30 +203,94 @@ namespace CourseRegistration.Window
 
         private void AddStudentButton_Click(object sender, EventArgs e)
         {
-            try 
+            try
             {
-                User user = new User
+                UserWithPassword user = new UserWithPassword
                 {
                     Username = stdUsernameTextBox.Text,
                     FullName = stdFullNameTextBox.Text,
-                    IsActive = stdIsActiveCheckBox.Checked
+                    IsActive = stdIsActiveCheckBox.Checked,
+                    Password = stdPasswordTextBox.Text
                 };
 
                 Student student = new Student
                 {
                     StudentNumber = studentNumberTextBox.Text,
                     Email = emailTextBox.Text,
-                    Phone = phoneTextBox.Text,
+                    Phone = phoneTextBox.Text
                 };
-            
-                bool added = StudentService.Add(user, student, stdPasswordTextBox.Text, stdConfirmPasswordTextBox.Text);
 
-                if (added)
+                if (string.IsNullOrWhiteSpace(user.Username))
+                {
+                    MessageBox.Show("Username cannot be empty.");
+                    return;
+                }
+
+                if (user.Username.Length > 50)
+                {
+                    MessageBox.Show("Username cannot exceed 50 characters.");
+                    return;
+                }
+
+                if (string.IsNullOrWhiteSpace(user.FullName))
+                {
+                    MessageBox.Show("Full name cannot be empty.");
+                    return;
+                }
+
+                if (user.FullName.Length > 100)
+                {
+                    MessageBox.Show("Full name cannot exceed 100 characters.");
+                    return;
+                }
+
+                if (string.IsNullOrWhiteSpace(user.Password))
+                {
+                    MessageBox.Show("Password is required.");
+                    return;
+                }
+
+                if (user.Password.Length < 8)
+                {
+                    MessageBox.Show("Password must be at least 8 characters.");
+                    return;
+                }
+
+                if (!Regex.IsMatch(student.StudentNumber, @"^\d{10}$"))
+                {
+                    MessageBox.Show("Student number must exactly be 10 digits.");
+                    return;
+                }
+
+                if (string.IsNullOrWhiteSpace(student.Email))
+                {
+                    MessageBox.Show("Email cannot be empty.");
+                    return;
+                }
+
+                if (string.IsNullOrWhiteSpace(student.Phone))
+                {
+                    MessageBox.Show("Phone cannot be empty.");
+                    return;
+                }
+
+                if (user.Password != stdConfirmPasswordTextBox.Text)
+                {
+                    MessageBox.Show("Passwords do not match.");
+                    return;
+                }
+
+                TransactionResult result = StudentService.Add(user, student);
+
+                if (result.IsSucceeded)
                 {
                     MessageBox.Show("Student added successfully.");
                     usersGrid.DataSource = UserService.Search(userSearchTextBox.Text);
                 }
-                else MessageBox.Show("Student could not be added.");
+                else
+                {
+                    MessageBox.Show(result.Errors?.FirstOrDefault()?.Message ?? "Student could not be added.");
+                }
             }
             catch (BusinessException ex)
             {

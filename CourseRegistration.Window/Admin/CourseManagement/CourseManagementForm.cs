@@ -2,6 +2,8 @@ using CourseRegistration.BL.Services;
 using CourseRegistration.Entities;
 using Framework.Common;
 using Framework.Common.Exceptions;
+using Framework.Common.Results;
+using System.Text.RegularExpressions;
 
 namespace CourseRegistration.Window
 {
@@ -16,7 +18,7 @@ namespace CourseRegistration.Window
 
         private void addCourseButton_Click(object sender, EventArgs e)
         {
-            try 
+            try
             {
                 Course course = new Course
                 {
@@ -27,16 +29,47 @@ namespace CourseRegistration.Window
                     IsActive = isActiveCheckBox.Checked
                 };
 
-            
-                bool added = CourseService.Add(course);
+                if (!Regex.IsMatch(course.CourseCode, @"^[A-Z]{2}[0-9]{3}$"))
+                {
+                    MessageBox.Show("Course code format must be 2 uppercase letters followed by 3 digits.");
+                    return;
+                }
 
-                if (added)
+                if (string.IsNullOrWhiteSpace(course.CourseName))
+                {
+                    MessageBox.Show("Course name cannot be empty.");
+                    return;
+                }
+
+                if (course.CreditHours < 0 || course.CreditHours > 15)
+                {
+                    MessageBox.Show("Credit Hours must be between 0 and 15.");
+                    return;
+                }
+
+                if (course.CourseName.Length > 100)
+                {
+                    MessageBox.Show("Course name cannot exceed 100 characters.");
+                    return;
+                }
+
+                if (course.Description?.Length > 255)
+                {
+                    MessageBox.Show("Description cannot exceed 255 characters.");
+                    return;
+                }
+
+                TransactionResult result = CourseService.Add(course);
+
+                if (result.IsSucceeded)
                 {
                     coursesGrid.DataSource = CourseService.GetAll();
                     MessageBox.Show("Course added successfully.");
                 }
-
-                else MessageBox.Show("The course could not be added.");
+                else
+                {
+                    MessageBox.Show(result.Errors?.FirstOrDefault()?.Message ?? "The course could not be added.");
+                }
             }
             catch (BusinessException ex)
             {
@@ -51,8 +84,8 @@ namespace CourseRegistration.Window
 
         private void deleteCourseButton_Click(object sender, EventArgs e)
         {
-            try 
-            { 
+            try
+            {
                 Course? selectedCourse = coursesGrid.CurrentRow?.DataBoundItem as Course;
 
                 if (selectedCourse == null)
@@ -69,16 +102,17 @@ namespace CourseRegistration.Window
                     return;
                 }
 
-            
-                bool isDeleted = CourseService.Delete(selectedCourse);
+                TransactionResult result = CourseService.Delete(selectedCourse);
 
-                if (isDeleted)
+                if (result.IsSucceeded)
                 {
                     coursesGrid.DataSource = CourseService.GetAll();
                     MessageBox.Show("Course has been deleted successfully.");
                 }
-
-                else MessageBox.Show("Course could not be deleted.");
+                else
+                {
+                    MessageBox.Show(result.Errors?.FirstOrDefault()?.Message ?? "Course could not be deleted.");
+                }
             }
             catch (BusinessException ex)
             {

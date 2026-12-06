@@ -2,6 +2,8 @@
 using CourseRegistration.Entities;
 using Framework.Common;
 using Framework.Common.Exceptions;
+using Framework.Common.Results;
+using System.Text.RegularExpressions;
 
 namespace CourseRegistration.Window
 {
@@ -24,7 +26,7 @@ namespace CourseRegistration.Window
 
         private void saveChangesButton_Click(object sender, EventArgs e)
         {
-            try 
+            try
             {
                 Student student = new Student
                 {
@@ -32,26 +34,75 @@ namespace CourseRegistration.Window
                     UserId = _student.UserId,
                     StudentNumber = studentNumberTextBox.Text,
                     Email = emailTextBox.Text,
-                    Phone = phoneTextBox.Text,
+                    Phone = phoneTextBox.Text
                 };
 
-                User user = new User
+                UserWithPassword user = new UserWithPassword
                 {
                     Id = _student.UserId,
                     Username = stdUsernameTextBox.Text,
                     FullName = stdFullNameTextBox.Text,
                     IsActive = stdIsActiveCheckBox.Checked,
+                    Password = stdNewPasswordTextBox.Text
                 };
 
-                if (stdNewPasswordTextBox.Text != stdConfirmPasswordTextBox.Text)
+                if (string.IsNullOrWhiteSpace(user.Username))
+                {
+                    MessageBox.Show("Username cannot be empty.");
+                    return;
+                }
+
+                if (user.Username.Length > 50)
+                {
+                    MessageBox.Show("Username cannot exceed 50 characters.");
+                    return;
+                }
+
+                if (string.IsNullOrWhiteSpace(user.FullName))
+                {
+                    MessageBox.Show("Full name cannot be empty.");
+                    return;
+                }
+
+                if (user.FullName.Length > 100)
+                {
+                    MessageBox.Show("Full name cannot exceed 100 characters.");
+                    return;
+                }
+
+                if (!Regex.IsMatch(student.StudentNumber, @"^\d{10}$"))
+                {
+                    MessageBox.Show("Student number must exactly be 10 digits.");
+                    return;
+                }
+
+                if (string.IsNullOrWhiteSpace(student.Email))
+                {
+                    MessageBox.Show("Email cannot be empty.");
+                    return;
+                }
+
+                if (string.IsNullOrWhiteSpace(student.Phone))
+                {
+                    MessageBox.Show("Phone cannot be empty.");
+                    return;
+                }
+
+                if (!string.IsNullOrWhiteSpace(user.Password) && user.Password.Length < 8)
+                {
+                    MessageBox.Show("Password must be at least 8 characters.");
+                    return;
+                }
+
+                if (user.Password != stdConfirmPasswordTextBox.Text)
                 {
                     MessageBox.Show("Passwords do not match.");
                     return;
                 }
-            
-                bool changesSaved = StudentService.Edit(student, user, stdNewPasswordTextBox.Text);
 
-                if(changesSaved)
+                TransactionResult result = StudentService.Edit(student, user);
+
+                if (result.IsSucceeded)
                 {
                     MessageBox.Show("Changes saved successfully.");
                     DialogResult = DialogResult.OK;
@@ -59,7 +110,7 @@ namespace CourseRegistration.Window
                 }
                 else
                 {
-                    MessageBox.Show("Changes could not be saved.");
+                    MessageBox.Show(result.Errors?.FirstOrDefault()?.Message ?? "Changes could not be saved.");
                 }
             }
             catch (BusinessException ex)

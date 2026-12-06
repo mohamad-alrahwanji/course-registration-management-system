@@ -1,96 +1,35 @@
 ﻿using CourseRegistration.DAL.Repositories;
 using CourseRegistration.Entities;
-using Microsoft.AspNetCore.Identity;
-using Framework.Common.Exceptions;
+using Framework.Common.Results;
 
 namespace CourseRegistration.BL.Managers
 {
     internal class UserManager
     {
         private readonly UserRepository _userRepository;
-        private readonly PasswordHasher<User> _passwordHasher = new();
 
         internal UserManager()
         {
             _userRepository = new UserRepository();
         }
 
-        internal List<User> GetAll()
-        {
-            return _userRepository.GetAll();
-        }
+        internal List<User> GetAll() => _userRepository.GetAll();
 
-        internal bool Add(User user, string password)
-        {
-            if(string.IsNullOrWhiteSpace(user.Username)) throw new BusinessException("Username cannot be empty.");
-            if (user.Username.Length > 50) throw new BusinessException("Username cannot exceed 50 characters.");
-            if (string.IsNullOrWhiteSpace(user.FullName)) throw new BusinessException("Full Name cannot be empty."); ;
-            if (user.FullName.Length > 100) throw new BusinessException("Full name cannot exceed 100 characters.");
-            if (UsernameExists(user.Username)) throw new BusinessException("Username already exists.");
-            if (string.IsNullOrWhiteSpace(password)) throw new BusinessException("Password is required.");
-            if (password.Length < 8) throw new BusinessException("Password must be at least 8 characters.");
+        internal bool Add(User user) => _userRepository.Add(user);
 
-            user.PasswordHash = _passwordHasher.HashPassword(user, password);
+        internal ValidationResult Validate(User user) => _userRepository.Validate(user);
 
-            return _userRepository.Add(user);
-        }
+        internal ValidationResult ValidateLogin(string username) => _userRepository.ValidateLogin(username);
 
-        internal bool UsernameExists(string username)
-        {
-            return _userRepository.UsernameExists(username);
-        }
+        internal bool UsernameExists(string username) => _userRepository.UsernameExists(username);
 
-        internal bool Edit(User user, string newPassword)
-        {
+        internal bool Edit(User user, bool changePassword) => _userRepository.Edit(user, changePassword);
 
-            if (string.IsNullOrWhiteSpace(user.Username)) throw new BusinessException("Username cannot be empty.");
-            if (user.Username.Length > 50) throw new BusinessException("Username cannot exceed 50 characters.");
-            if (user.Role != "Student" && user.Role != "Administrator") throw new BusinessException("Invalid role selected.");
-            if (string.IsNullOrWhiteSpace(user.FullName)) throw new BusinessException("Full Name cannot be empty."); ;
-            if (user.FullName.Length > 100) throw new BusinessException("Full name cannot exceed 100 characters.");
-            if (_userRepository.UsernameExists(user.Username, user.Id)) throw new BusinessException("Username already exists.");
+        internal bool Delete(User user) => _userRepository.Delete(user.Id);
 
-            bool changePassword = !string.IsNullOrWhiteSpace(newPassword);
+        internal List<User> Search(string searchText) => _userRepository.Search(searchText);
 
-            if (changePassword)
-            {
-                if (newPassword.Length < 8) throw new BusinessException("New password must be at least 8 characters.");
-
-                user.PasswordHash = _passwordHasher.HashPassword(user, newPassword);
-            }
-
-            return _userRepository.Edit(user, changePassword);
-
-        }
-
-        internal bool Delete(User user)
-        {
-            return _userRepository.Delete(user.Id);
-        }
-
-        internal List<User> Search(string searchText)
-        {
-            if (string.IsNullOrWhiteSpace(searchText)) return GetAll();
-            return _userRepository.Search(searchText.Trim());
-        }
-
-        internal User Login(string username, string password)
-        {
-            if (string.IsNullOrWhiteSpace(username) || string.IsNullOrWhiteSpace(password))
-                throw new BusinessException("Username and Password are required.");
-
-            User? user = _userRepository.GetByUsername(username);
-
-            if (user == null) throw new BusinessException("Invalid username or password.");
-
-            if (user.IsActive == false) throw new BusinessException("This account is inactive.");
-
-            PasswordVerificationResult result = _passwordHasher.VerifyHashedPassword(user, user.PasswordHash, password);
-
-            if (result == PasswordVerificationResult.Failed) throw new BusinessException("Invalid username or password.");
-
-            return user;
-        }
+        internal User? GetByUsername(string username) => _userRepository.GetByUsername(username);
 
     }
 }

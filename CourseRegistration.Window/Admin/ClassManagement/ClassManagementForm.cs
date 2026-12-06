@@ -2,6 +2,7 @@
 using CourseRegistration.Entities;
 using Framework.Common;
 using Framework.Common.Exceptions;
+using Framework.Common.Results;
 
 namespace CourseRegistration.Window
 {
@@ -32,7 +33,7 @@ namespace CourseRegistration.Window
                 return;
             }
 
-            List<string> days = new List<String>();
+            List<string> days = new List<string>();
 
             if (sunCheckBox.Checked) days.Add("Sun");
             if (monCheckBox.Checked) days.Add("Mon");
@@ -68,31 +69,71 @@ namespace CourseRegistration.Window
                 IsActive = isActiveCheckBox.Checked
             };
 
+            if (string.IsNullOrWhiteSpace(courseClass.ClassName))
+            {
+                MessageBox.Show("Class name can not be empty.");
+                return;
+            }
+
+            if (courseClass.ClassName.Length > 50)
+            {
+                MessageBox.Show("Class name can not exceed 50 characters.");
+                return;
+            }
+
+            if (string.IsNullOrWhiteSpace(courseClass.Instructor))
+            {
+                MessageBox.Show("Instructor can not be empty.");
+                return;
+            }
+
+            if (courseClass.Instructor.Length > 50)
+            {
+                MessageBox.Show("Instructor can not exceed 50 characters.");
+                return;
+            }
+
+            if (courseClass.Capacity <= 0)
+            {
+                MessageBox.Show("Capacity must be greater than zero.");
+                return;
+            }
+
+            if (courseClass.StartDate >= courseClass.EndDate)
+            {
+                MessageBox.Show("Start Date must be before End Date.");
+                return;
+            }
+
+            if (string.IsNullOrWhiteSpace(courseClass.Schedule))
+            {
+                MessageBox.Show("Schedule can not be empty.");
+                return;
+            }
+
             try
             {
-                bool added = ClassService.Add(courseClass);
+                TransactionResult result = ClassService.Add(courseClass);
 
-                if (added)
+                if (result.IsSucceeded)
                 {
                     MessageBox.Show("Class added successfully.");
                     classGridView.DataSource = ClassService.Search(classSearchTextBox.Text);
                 }
                 else
                 {
-                    MessageBox.Show("Class could not be added.");
+                    MessageBox.Show(result.Errors?.FirstOrDefault()?.Message ?? "Class could not be added.");
                 }
             }
             catch (BusinessException ex)
             {
                 MessageBox.Show(ex.Message);
             }
-
             catch (Exception ex)
             {
                 LoggingHelper.LogError(LoggingTypes.Exception, "Exception occurred while adding the class. Please refer to exception details.", ex);
-                MessageBox.Show($"An error occured while adding your class. Please contact the system admin.");
+                MessageBox.Show("An error occurred while adding your class. Please contact the system admin.");
             }
-            
         }
 
         private void DeleteClassButton_Click(object sender, EventArgs e)
@@ -116,15 +157,17 @@ namespace CourseRegistration.Window
 
             try
             {
-                bool isDeleted = ClassService.Delete(selectedClass);
+                TransactionResult result = ClassService.Delete(selectedClass);
 
-                if (isDeleted)
+                if (result.IsSucceeded)
                 {
                     classGridView.DataSource = ClassService.GetAll();
                     MessageBox.Show("Class has been deleted successfully.");
                 }
-
-                else MessageBox.Show("Class could not be deleted.");
+                else
+                {
+                    MessageBox.Show(result.Errors?.FirstOrDefault()?.Message ?? "Class could not be deleted.");
+                }
             }
             catch (BusinessException ex)
             {

@@ -2,12 +2,16 @@
 using CourseRegistration.Entities;
 using Framework.Common;
 using Framework.Common.Exceptions;
+using Framework.Common.Results;
+using Microsoft.AspNetCore.Identity;
 
 namespace CourseRegistration.BL.Services
 {
     public static class UserService
     {
         private readonly static UserManager _manager = new UserManager();
+
+        private static readonly PasswordHasher<User> _passwordHasher = new();
 
         public static List<User> GetAll() 
         {
@@ -19,28 +23,46 @@ namespace CourseRegistration.BL.Services
             {
                 LoggingHelper.LogError(LoggingTypes.Exception, "Exception occurred while retrieving users. Please refer to exception details.", ex);
 
-                if (ex is BusinessException)
-                    throw;
-
                 throw new BusinessException("An error occurred while retrieving users. Please contact the system administrator.", ex);
             }
-        } 
-        public static bool Add(User user, string password) 
+        }
+        public static TransactionResult Add(UserWithPassword userWithPassword)
         {
             try
             {
-                return _manager.Add(user, password);
+                ValidationResult validationResult = _manager.Validate(userWithPassword);
+
+                if (!validationResult.IsSucceeded)
+                {
+                    return new TransactionResult
+                    {
+                        IsSucceeded = false,
+                        Errors = validationResult.Validations
+                    };
+                }
+
+                User user = new User
+                {
+                    Username = userWithPassword.Username,
+                    FullName = userWithPassword.FullName,
+                    Role = userWithPassword.Role,
+                    IsActive = userWithPassword.IsActive
+                };
+
+                user.PasswordHash = _passwordHasher.HashPassword(user, userWithPassword.Password);
+
+                return new TransactionResult
+                {
+                    IsSucceeded = _manager.Add(user)
+                };
             }
             catch (Exception ex)
             {
                 LoggingHelper.LogError(LoggingTypes.Exception, "Exception occurred while adding the user. Please refer to exception details.", ex);
 
-                if (ex is BusinessException)
-                    throw;
-
-                throw new BusinessException("An error occurred while adding the user. Please contact the system administrator.", ex);
+                throw new BusinessException("An error occurred while adding the user. Please contact the system admin.", ex);
             }
-        } 
+        }
 
         public static bool UsernameExists(string username) 
         {
@@ -53,79 +75,135 @@ namespace CourseRegistration.BL.Services
                 LoggingHelper.LogError(LoggingTypes.Exception, 
                     "Exception occurred while checking whether the username exists. Please refer to exception details.", ex);
 
-                if (ex is BusinessException)
-                    throw;
-
                 throw new BusinessException("An error occurred while checking username availability. Please contact the system administrator.", ex);
             }
-        } 
+        }
 
-        public static bool Edit(User user, string newPassword) 
+        public static TransactionResult Edit(UserWithPassword userWithPassword)
         {
             try
             {
-                return _manager.Edit(user, newPassword);
+                ValidationResult validationResult = _manager.Validate(userWithPassword);
+
+                if (!validationResult.IsSucceeded)
+                {
+                    return new TransactionResult
+                    {
+                        IsSucceeded = false,
+                        Errors = validationResult.Validations
+                    };
+                }
+
+                User user = new User
+                {
+                    Id = userWithPassword.Id,
+                    Username = userWithPassword.Username,
+                    FullName = userWithPassword.FullName,
+                    Role = userWithPassword.Role,
+                    IsActive = userWithPassword.IsActive
+                };
+
+                bool changePassword = !string.IsNullOrWhiteSpace(userWithPassword.Password);
+
+                if (changePassword)
+                {
+                    user.PasswordHash = _passwordHasher.HashPassword(user, userWithPassword.Password);
+                }
+
+                return new TransactionResult
+                {
+                    IsSucceeded = _manager.Edit(user, changePassword)
+                };
             }
             catch (Exception ex)
             {
                 LoggingHelper.LogError(LoggingTypes.Exception, "Exception occurred while editing the user. Please refer to exception details.", ex);
 
-                if (ex is BusinessException)
-                    throw;
-
-                throw new BusinessException("An error occurred while editing the user. Please contact the system administrator.", ex);
+                throw new BusinessException("An error occurred while editing the user. Please contact the system admin.", ex);
             }
-        } 
+        }
 
-        public static bool Delete(User user) 
+        public static TransactionResult Delete(User user)
         {
             try
             {
-                return _manager.Delete(user);
+                return new TransactionResult
+                {
+                    IsSucceeded = _manager.Delete(user)
+                };
             }
             catch (Exception ex)
             {
                 LoggingHelper.LogError(LoggingTypes.Exception, "Exception occurred while deleting the user. Please refer to exception details.", ex);
 
-                if (ex is BusinessException)
-                    throw;
-
-                throw new BusinessException("An error occurred while deleting the user. Please contact the system administrator.", ex);
+                throw new BusinessException("An error occurred while deleting the user. Please contact the system admin.", ex);
             }
-        } 
+        }
 
         public static List<User> Search(string searchText) 
         {
             try
             {
-                return _manager.Search(searchText);
+                if (string.IsNullOrWhiteSpace(searchText))
+                {
+                    return _manager.GetAll();
+                }
+
+                return _manager.Search(searchText.Trim());
             }
             catch (Exception ex)
             {
                 LoggingHelper.LogError(LoggingTypes.Exception, "Exception occurred while searching for users. Please refer to exception details.", ex);
 
-                if (ex is BusinessException)
-                    throw;
-
                 throw new BusinessException("An error occurred while searching for users. Please contact the system administrator.", ex);
             }
-        } 
+        }
 
-        public static User Login(string username, string password) 
+        public static TransactionResult<User> Login(string username, string password)
         {
             try
             {
-                return _manager.Login(username, password);
+                ValidationResult validationResult = _manager.ValidateLogin(username);
+
+                User? user = _manager.GetByUsername(username);
+
+                if (user == null || _passwordHasher.VerifyHashedPassword(user, user.PasswordHash, password) == PasswordVerificationResult.Failed)
+                {
+                    return new TransactionResult<User>
+                    {
+                        IsSucceeded = false,
+                        Errors = new List<ActionResult>
+                {
+                    new ActionResult
+                    {
+                        Status = "0101",
+                        Message = "Invalid username or password."
+                    }
+                }
+                    };
+                }
+
+                if (!validationResult.IsSucceeded)
+                {
+                    return new TransactionResult<User>
+                    {
+                        IsSucceeded = false,
+                        Errors = validationResult.Validations
+                    };
+                }
+
+                return new TransactionResult<User>
+                {
+                    IsSucceeded = true,
+                    Data = user
+                };
             }
             catch (Exception ex)
             {
                 LoggingHelper.LogError(LoggingTypes.Exception, "Exception occurred while logging in. Please refer to exception details.", ex);
 
-                if (ex is BusinessException)
-                    throw;
-
-                throw new BusinessException("An error occurred while logging in. Please contact the system administrator.", ex);
+                throw new BusinessException("An error occurred while logging in. Please contact the system admin.", ex);
             }
-        } 
+        }
     }
 }

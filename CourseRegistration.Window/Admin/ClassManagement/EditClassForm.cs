@@ -2,6 +2,7 @@
 using CourseRegistration.Entities;
 using Framework.Common;
 using Framework.Common.Exceptions;
+using Framework.Common.Results;
 
 namespace CourseRegistration.Window
 {
@@ -52,7 +53,7 @@ namespace CourseRegistration.Window
                     return;
                 }
 
-                List<string> days = new List<String>();
+                List<string> days = new List<string>();
 
                 if (sunCheckBox.Checked) days.Add("Sun");
                 if (monCheckBox.Checked) days.Add("Mon");
@@ -89,16 +90,60 @@ namespace CourseRegistration.Window
                     IsActive = isActiveCheckBox.Checked
                 };
 
-                bool changesSaved = ClassService.Edit(courseClass);
+                if (string.IsNullOrWhiteSpace(courseClass.ClassName))
+                {
+                    MessageBox.Show("Class name can not be empty.");
+                    return;
+                }
 
-                if (changesSaved)
+                if (courseClass.ClassName.Length > 50)
+                {
+                    MessageBox.Show("Class name can not exceed 50 characters.");
+                    return;
+                }
+
+                if (string.IsNullOrWhiteSpace(courseClass.Instructor))
+                {
+                    MessageBox.Show("Instructor can not be empty.");
+                    return;
+                }
+
+                if (courseClass.Instructor.Length > 50)
+                {
+                    MessageBox.Show("Instructor can not exceed 50 characters.");
+                    return;
+                }
+
+                if (courseClass.Capacity <= 0)
+                {
+                    MessageBox.Show("Capacity must be greater than zero.");
+                    return;
+                }
+
+                if (courseClass.StartDate >= courseClass.EndDate)
+                {
+                    MessageBox.Show("Start Date must be before End Date.");
+                    return;
+                }
+
+                if (string.IsNullOrWhiteSpace(courseClass.Schedule))
+                {
+                    MessageBox.Show("Schedule can not be empty.");
+                    return;
+                }
+
+                TransactionResult result = ClassService.Edit(courseClass);
+
+                if (result.IsSucceeded)
                 {
                     MessageBox.Show("Changes saved successfully.");
                     DialogResult = DialogResult.OK;
                     Close();
                 }
-
-                else MessageBox.Show("Could not save changes.");
+                else
+                {
+                    MessageBox.Show(result.Errors?.FirstOrDefault()?.Message ?? "Could not save changes.");
+                }
             }
             catch (BusinessException ex)
             {
@@ -109,7 +154,7 @@ namespace CourseRegistration.Window
                 LoggingHelper.LogError(LoggingTypes.Exception, "Exception occurred while saving class changes. Please refer to exception details.", ex);
                 MessageBox.Show("An error occurred while saving class changes. Please contact the system admin.");
             }
-
         }
+
     }
 }

@@ -2,6 +2,7 @@
 using CourseRegistration.Entities;
 using Framework.Common;
 using Framework.Common.Exceptions;
+using Framework.Common.Results;
 
 namespace CourseRegistration.Window
 {
@@ -35,8 +36,8 @@ namespace CourseRegistration.Window
 
         private void deleteStudentButton_Click(object sender, EventArgs e)
         {
-            try 
-            { 
+            try
+            {
                 Student? selectedStudent = studentsGrid.CurrentRow?.DataBoundItem as Student;
 
                 if (selectedStudent == null)
@@ -52,17 +53,17 @@ namespace CourseRegistration.Window
                 {
                     return;
                 }
-            
-                bool isDeleted = StudentService.Delete(selectedStudent);
 
-                if (isDeleted)
+                TransactionResult result = StudentService.Delete(selectedStudent);
+
+                if (result.IsSucceeded)
                 {
                     studentsGrid.DataSource = StudentService.Search(studentsSearchTextBox.Text);
                     MessageBox.Show("Student and login account deleted successfully.");
                 }
                 else
                 {
-                    MessageBox.Show("Student could not be deleted. Refresh and try again.");
+                    MessageBox.Show(result.Errors?.FirstOrDefault()?.Message ?? "Student could not be deleted. Refresh and try again.");
                 }
             }
             catch (BusinessException ex)

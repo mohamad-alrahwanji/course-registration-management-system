@@ -2,6 +2,7 @@
 using CourseRegistration.Entities;
 using Framework.Common;
 using Framework.Common.Exceptions;
+using Framework.Common.Results;
 
 namespace CourseRegistration.Window
 {
@@ -25,7 +26,7 @@ namespace CourseRegistration.Window
             try
             {
                 Registration? selectedRegistration = myRegistrationsGrid.CurrentRow?.DataBoundItem as Registration;
-            
+
                 if (selectedRegistration == null)
                 {
                     MessageBox.Show("Please select a registration to cancel.");
@@ -40,14 +41,17 @@ namespace CourseRegistration.Window
                     return;
                 }
 
-                bool cancelled = RegistrationService.Cancel(selectedRegistration.Id);
+                TransactionResult result = RegistrationService.Cancel(selectedRegistration.Id);
 
-                if (cancelled)
+                if (result.IsSucceeded)
                 {
                     MessageBox.Show("Registration cancelled successfully.");
                     myRegistrationsGrid.DataSource = RegistrationService.GetByStudentId(_student.Id);
                 }
-                else MessageBox.Show("Registration could not be cancelled.");
+                else
+                {
+                    MessageBox.Show(result.Errors?.FirstOrDefault()?.Message ?? "Registration could not be cancelled.");
+                }
             }
             catch (BusinessException ex)
             {

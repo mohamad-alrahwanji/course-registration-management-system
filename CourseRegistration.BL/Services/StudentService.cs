@@ -2,12 +2,18 @@
 using CourseRegistration.Entities;
 using Framework.Common;
 using Framework.Common.Exceptions;
+using Framework.Common.Results;
+using Microsoft.AspNetCore.Identity;
 
 namespace CourseRegistration.BL.Services
 {
     public static class StudentService
     {
         private readonly static StudentManager _manager = new StudentManager();
+
+        private static readonly UserManager _userManager = new();
+
+        private static readonly PasswordHasher<User> _passwordHasher = new();
 
         public static List<Student> GetAll() 
         {
@@ -19,80 +25,127 @@ namespace CourseRegistration.BL.Services
             {
                 LoggingHelper.LogError(LoggingTypes.Exception, "Exception occurred while retrieving students. Please refer to exception details.", ex);
 
-                if (ex is BusinessException)
-                    throw;
-
                 throw new BusinessException("An error occurred while retrieving students. Please contact the system administrator.", ex);
             }
-        } 
+        }
 
-        public static bool Add(User user, Student student, string password, string confirmedPassword) 
+        public static TransactionResult Add(UserWithPassword userWithPassword, Student student)
         {
             try
             {
-                return _manager.Add(user, student, password, confirmedPassword);
+                User user = new User
+                {
+                    Username = userWithPassword.Username,
+                    FullName = userWithPassword.FullName,
+                    Role = "Student",
+                    IsActive = userWithPassword.IsActive
+                };
+
+                ValidationResult validationResult = _manager.Validate(user, student);
+
+                if (!validationResult.IsSucceeded)
+                {
+                    return new TransactionResult
+                    {
+                        IsSucceeded = false,
+                        Errors = validationResult.Validations
+                    };
+                }
+
+                user.PasswordHash = _passwordHasher.HashPassword(user, userWithPassword.Password);
+
+                return new TransactionResult
+                {
+                    IsSucceeded = _manager.Add(user, student)
+                };
             }
             catch (Exception ex)
             {
                 LoggingHelper.LogError(LoggingTypes.Exception, "Exception occurred while adding the student. Please refer to exception details.", ex);
 
-                if (ex is BusinessException)
-                    throw;
-
-                throw new BusinessException("An error occurred while adding the student. Please contact the system administrator.", ex);
+                throw new BusinessException("An error occurred while adding the student. Please contact the system admin.", ex);
             }
-        } 
+        }
 
         public static List<Student> Search(string searchText) 
         {
             try
             {
-                return _manager.Search(searchText);
+                if (string.IsNullOrWhiteSpace(searchText))
+                {
+                    return _manager.GetAll();
+                }
+
+                return _manager.Search(searchText.Trim());
             }
             catch (Exception ex)
             {
                 LoggingHelper.LogError(LoggingTypes.Exception, "Exception occurred while searching for students. Please refer to exception details.", ex);
 
-                if (ex is BusinessException)
-                    throw;
-
                 throw new BusinessException("An error occurred while searching for students. Please contact the system administrator.", ex);
             }
-        } 
+        }
 
-        public static bool Delete(Student student) 
+        public static TransactionResult Delete(Student student)
         {
             try
             {
-                return _manager.Delete(student);
+                return new TransactionResult
+                {
+                    IsSucceeded = _manager.Delete(student)
+                };
             }
             catch (Exception ex)
             {
                 LoggingHelper.LogError(LoggingTypes.Exception, "Exception occurred while deleting the student. Please refer to exception details.", ex);
 
-                if (ex is BusinessException)
-                    throw;
-
-                throw new BusinessException("An error occurred while deleting the student. Please contact the system administrator.", ex);
+                throw new BusinessException("An error occurred while deleting the student. Please contact the system admin.", ex);
             }
-        } 
+        }
 
-        public static bool Edit(Student student, User user, string newPassword) 
+        public static TransactionResult Edit(Student student, UserWithPassword userWithPassword)
         {
             try
             {
-                return _manager.Edit(student, user, newPassword);
+                User user = new User
+                {
+                    Id = userWithPassword.Id,
+                    Username = userWithPassword.Username,
+                    FullName = userWithPassword.FullName,
+                    Role = "Student",
+                    IsActive = userWithPassword.IsActive
+                };
+
+                ValidationResult validationResult = _manager.Validate(user, student);
+
+                if (!validationResult.IsSucceeded)
+                {
+                    return new TransactionResult
+                    {
+                        IsSucceeded = false,
+                        Errors = validationResult.Validations
+                    };
+                }
+
+                bool passwordChanged = !string.IsNullOrWhiteSpace(userWithPassword.Password);
+
+                if (passwordChanged)
+                {
+                    user.PasswordHash = _passwordHasher.HashPassword(user, userWithPassword.Password);
+                }
+
+                return new TransactionResult
+                {
+                    IsSucceeded = _manager.Edit(student, user, passwordChanged)
+                };
             }
             catch (Exception ex)
             {
                 LoggingHelper.LogError(LoggingTypes.Exception, "Exception occurred while editing the student. Please refer to exception details.", ex);
 
-                if (ex is BusinessException)
-                    throw;
-
-                throw new BusinessException("An error occurred while editing the student. Please contact the system administrator.", ex);
+                throw new BusinessException("An error occurred while editing the student. Please contact the system admin.", ex);
             }
-        } 
+        }
 
         public static Student GetByUserId(int userId) 
         {
@@ -105,29 +158,50 @@ namespace CourseRegistration.BL.Services
                 LoggingHelper.LogError(LoggingTypes.Exception, 
                     "Exception occurred while retrieving the student by user ID. Please refer to exception details.", ex);
 
-                if (ex is BusinessException)
-                    throw;
-
                 throw new BusinessException("An error occurred while retrieving the student. Please contact the system administrator.", ex);
             }
-        } 
+        }
 
-        public static bool UpdateStudentProfile(Student student, string newPassword) 
+        public static TransactionResult UpdateStudentProfile(Student student, string newPassword)
         {
             try
             {
-                return _manager.UpdateStudentProfile(student, newPassword);
+                User user = new User
+                {
+                    Id = student.UserId,
+                    Username = student.Username,
+                    FullName = student.FullName
+                };
+
+                ValidationResult validationResult = _userManager.Validate(user);
+
+                if (!validationResult.IsSucceeded)
+                {
+                    return new TransactionResult
+                    {
+                        IsSucceeded = false,
+                        Errors = validationResult.Validations
+                    };
+                }
+
+                string? passwordHash = null;
+
+                if (!string.IsNullOrWhiteSpace(newPassword))
+                {
+                    passwordHash = _passwordHasher.HashPassword(user, newPassword);
+                }
+
+                return new TransactionResult
+                {
+                    IsSucceeded = _manager.UpdateStudentProfile(student, passwordHash)
+                };
             }
             catch (Exception ex)
             {
-                LoggingHelper.LogError(LoggingTypes.Exception, 
-                    "Exception occurred while updating the student profile. Please refer to exception details.", ex);
+                LoggingHelper.LogError(LoggingTypes.Exception, "Exception occurred while updating the student profile. Please refer to exception details.", ex);
 
-                if (ex is BusinessException)
-                    throw;
-
-                throw new BusinessException("An error occurred while updating your profile. Please contact the system administrator.", ex);
+                throw new BusinessException("An error occurred while updating your profile. Please contact the system admin.", ex);
             }
-        } 
+        }
     }
 }

@@ -2,6 +2,7 @@
 using CourseRegistration.Entities;
 using Framework.Common;
 using Framework.Common.Exceptions;
+using Framework.Common.Results;
 
 namespace CourseRegistration.Window
 {
@@ -27,24 +28,61 @@ namespace CourseRegistration.Window
             {
                 if (_user == null) return;
 
-                if (newPasswordTextBox.Text != confirmPasswordTextBox.Text)
-                {
-                    MessageBox.Show("Passwords do not match.");
-                    return;
-                }
-
-                User user = new User
+                UserWithPassword user = new UserWithPassword
                 {
                     Id = _user.Id,
                     Username = usernameTextBox.Text,
                     FullName = fullNameTextBox.Text,
                     Role = roleCombo.Text,
-                    IsActive = isActiveCheckBox.Checked
+                    IsActive = isActiveCheckBox.Checked,
+                    Password = newPasswordTextBox.Text
                 };
 
-                bool changesSaved = UserService.Edit(user, newPasswordTextBox.Text);
+                if (string.IsNullOrWhiteSpace(user.Username))
+                {
+                    MessageBox.Show("Username cannot be empty.");
+                    return;
+                }
 
-                if (changesSaved)
+                if (user.Username.Length > 50)
+                {
+                    MessageBox.Show("Username cannot exceed 50 characters.");
+                    return;
+                }
+
+                if (user.Role != "Student" && user.Role != "Administrator")
+                {
+                    MessageBox.Show("Invalid role selected.");
+                    return;
+                }
+
+                if (string.IsNullOrWhiteSpace(user.FullName))
+                {
+                    MessageBox.Show("Full name cannot be empty.");
+                    return;
+                }
+
+                if (user.FullName.Length > 100)
+                {
+                    MessageBox.Show("Full name cannot exceed 100 characters.");
+                    return;
+                }
+
+                if (!string.IsNullOrWhiteSpace(user.Password) && user.Password.Length < 8)
+                {
+                    MessageBox.Show("New password must be at least 8 characters.");
+                    return;
+                }
+
+                if (user.Password != confirmPasswordTextBox.Text)
+                {
+                    MessageBox.Show("Passwords do not match.");
+                    return;
+                }
+
+                TransactionResult result = UserService.Edit(user);
+
+                if (result.IsSucceeded)
                 {
                     MessageBox.Show("Changes saved successfully.");
                     DialogResult = DialogResult.OK;
@@ -52,7 +90,7 @@ namespace CourseRegistration.Window
                 }
                 else
                 {
-                    MessageBox.Show("Could not save changes.");
+                    MessageBox.Show(result.Errors?.FirstOrDefault()?.Message ?? "Could not save changes.");
                 }
             }
             catch (BusinessException ex)

@@ -2,6 +2,7 @@
 using CourseRegistration.Entities;
 using Framework.Common;
 using Framework.Common.Exceptions;
+using Framework.Common.Results;
 
 namespace CourseRegistration.Window
 {
@@ -16,7 +17,15 @@ namespace CourseRegistration.Window
         {
             try
             {
-                User user = UserService.Login(usernameTextBox.Text, passwordTextBox.Text);
+                TransactionResult<User> result = UserService.Login(usernameTextBox.Text, passwordTextBox.Text);
+
+                if (!result.IsSucceeded || result.Data == null)
+                {
+                    MessageBox.Show(result.Errors?.FirstOrDefault()?.Message ?? "Login failed.");
+                    return;
+                }
+
+                User user = result.Data;
 
                 Form dashboard;
 

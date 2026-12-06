@@ -2,6 +2,7 @@
 using CourseRegistration.Entities;
 using Framework.Common;
 using Framework.Common.Exceptions;
+using Framework.Common.Results;
 
 namespace CourseRegistration.Window
 {
@@ -27,7 +28,7 @@ namespace CourseRegistration.Window
 
         private void registerClassButton_Click(object sender, EventArgs e)
         {
-            try 
+            try
             {
                 Class? selectedClass = availableClassesGrid.CurrentRow?.DataBoundItem as Class;
 
@@ -43,19 +44,18 @@ namespace CourseRegistration.Window
                     ClassId = selectedClass.Id,
                     Schedule = selectedClass.Schedule
                 };
-            
-                bool registered = RegistrationService.Add(registration);
 
-                if (registered)
+                TransactionResult result = RegistrationService.Add(registration);
+
+                if (result.IsSucceeded)
                 {
                     MessageBox.Show("Class registered successfully.");
                     availableClassesGrid.DataSource = ClassService.SearchActive(searchClassTextBox.Text);
                     myRegistrationsGrid.DataSource = RegistrationService.GetActiveByStudentId(_student.Id);
                 }
-
                 else
                 {
-                    MessageBox.Show("Could not register for class.");
+                    MessageBox.Show(result.Errors?.FirstOrDefault()?.Message ?? "Could not register for class.");
                 }
             }
             catch (BusinessException ex)
@@ -88,7 +88,7 @@ namespace CourseRegistration.Window
 
         private void CancelRegistrationButton_Click(object sender, EventArgs e)
         {
-            try 
+            try
             {
                 Registration? selectedRegistration = myRegistrationsGrid.CurrentRow?.DataBoundItem as Registration;
 
@@ -102,10 +102,10 @@ namespace CourseRegistration.Window
                     MessageBoxButtons.YesNo, MessageBoxIcon.Warning);
 
                 if (answer != DialogResult.Yes) return;
- 
-                bool cancelled = RegistrationService.Cancel(selectedRegistration.Id);
 
-                if (cancelled)
+                TransactionResult result = RegistrationService.Cancel(selectedRegistration.Id);
+
+                if (result.IsSucceeded)
                 {
                     MessageBox.Show("Registration cancelled successfully.");
 
@@ -115,7 +115,7 @@ namespace CourseRegistration.Window
                 }
                 else
                 {
-                    MessageBox.Show("Registration could not be cancelled.");
+                    MessageBox.Show(result.Errors?.FirstOrDefault()?.Message ?? "Registration could not be cancelled.");
                 }
             }
             catch (BusinessException ex)

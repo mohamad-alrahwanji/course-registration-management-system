@@ -2,6 +2,7 @@
 using CourseRegistration.Entities;
 using Framework.Common;
 using Framework.Common.Exceptions;
+using Framework.Common.Results;
 
 namespace CourseRegistration.Window
 {
@@ -23,14 +24,8 @@ namespace CourseRegistration.Window
 
         private void saveChangesButton_Click(object sender, EventArgs e)
         {
-            try 
+            try
             {
-                if(!string.IsNullOrWhiteSpace(newPasswordTextBox.Text) && newPasswordTextBox.Text != confirmPasswordTextBox.Text)
-                {
-                    MessageBox.Show("Passwords do not match.");
-                    return;
-                }
-
                 Student student = new Student
                 {
                     Id = _student.Id,
@@ -38,14 +33,61 @@ namespace CourseRegistration.Window
                     Username = usernameTextBox.Text,
                     FullName = fullNameTextBox.Text,
                     Email = emailTextBox.Text,
-                    Phone = phoneTextBox.Text,
+                    Phone = phoneTextBox.Text
                 };
 
-                bool updated = StudentService.UpdateStudentProfile(student, newPasswordTextBox.Text);
-
-                if(!updated)
+                if (string.IsNullOrWhiteSpace(student.Username))
                 {
-                    MessageBox.Show("Changes could not be saved.");
+                    MessageBox.Show("Username cannot be empty.");
+                    return;
+                }
+
+                if (student.Username.Length > 50)
+                {
+                    MessageBox.Show("Username cannot exceed 50 characters.");
+                    return;
+                }
+
+                if (string.IsNullOrWhiteSpace(student.FullName))
+                {
+                    MessageBox.Show("Full name cannot be empty.");
+                    return;
+                }
+
+                if (student.FullName.Length > 100)
+                {
+                    MessageBox.Show("Full name cannot exceed 100 characters.");
+                    return;
+                }
+
+                if (string.IsNullOrWhiteSpace(student.Phone))
+                {
+                    MessageBox.Show("Phone cannot be empty.");
+                    return;
+                }
+
+                string newPassword = newPasswordTextBox.Text;
+
+                if (!string.IsNullOrWhiteSpace(newPassword))
+                {
+                    if (newPassword.Length < 8)
+                    {
+                        MessageBox.Show("Password must be at least 8 characters.");
+                        return;
+                    }
+
+                    if (newPassword != confirmPasswordTextBox.Text)
+                    {
+                        MessageBox.Show("Passwords do not match.");
+                        return;
+                    }
+                }
+
+                TransactionResult result = StudentService.UpdateStudentProfile(student, newPassword);
+
+                if (!result.IsSucceeded)
+                {
+                    MessageBox.Show(result.Errors?.FirstOrDefault()?.Message ?? "Changes could not be saved.");
                     return;
                 }
 

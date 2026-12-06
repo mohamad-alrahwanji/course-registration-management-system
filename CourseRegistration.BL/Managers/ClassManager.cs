@@ -1,7 +1,6 @@
 ﻿using CourseRegistration.Entities;
 using CourseRegistration.DAL.Repositories;
-using CourseRegistration.BL.Helpers;
-using Framework.Common.Exceptions;
+using Framework.Common.Results;
 
 namespace CourseRegistration.BL.Managers
 {
@@ -13,97 +12,25 @@ namespace CourseRegistration.BL.Managers
             _classRepository = new ClassRepository();
         }
         
-        internal List<Class> GetAll()
-        {
-            return _classRepository.GetAll();
-        }
+        internal List<Class> GetAll() => _classRepository.GetAll();
 
-        internal bool Add(Class courseClass)
-        {
-            if (string.IsNullOrWhiteSpace(courseClass.ClassName)) throw new BusinessException("Class name can not be empty.");
-            if (courseClass.ClassName.Length > 50) throw new BusinessException("Class name can not exceed 50 characters.");
-            if (string.IsNullOrWhiteSpace(courseClass.Instructor)) throw new BusinessException("Instructor can not be empty.");
-            if (courseClass.Instructor.Length > 50) throw new BusinessException("Instructor can not exceed 50 characters.");
-            if (courseClass.Capacity <= 0) throw new BusinessException("Capacity can not be negative.");
-            if (courseClass.StartDate >= courseClass.EndDate) throw new BusinessException("Start Date must be before End Date");
-            if (string.IsNullOrWhiteSpace(courseClass.Schedule)) throw new BusinessException("Schedule can not be empty.");
+        internal bool Add(Class courseClass) => _classRepository.Add(courseClass);
 
-            List<Class> classes = _classRepository.GetAll();
+        internal ValidationResult Validate(Class courseClass) => _classRepository.Validate(courseClass);
 
-            foreach (Class existingClass in classes)
-            {
-                bool sameInstructor = existingClass.Instructor.ToLower() == courseClass.Instructor.ToLower();
+        internal bool Delete(Class courseClass) => _classRepository.Delete(courseClass.Id);
 
-                bool datesOverlap = courseClass.StartDate <= existingClass.EndDate && courseClass.EndDate >= existingClass.StartDate;
+        internal bool Edit(Class courseClass) => _classRepository.Edit(courseClass);
 
-                if (courseClass.IsActive && existingClass.IsActive && sameInstructor && datesOverlap
-                    && ScheduleHelper.SchedulesOverlap(courseClass.Schedule, existingClass.Schedule))
-                    throw new BusinessException("This instructor already has another class at this time.");
-            }
+        internal List<Class> Search(string searchText) => _classRepository.Search(searchText);
 
-            return _classRepository.Add(courseClass);
-        }
+        internal List<Class> GetActive() => _classRepository.GetActive();
 
-        internal bool Delete(Class courseClass)
-        {
-            return _classRepository.Delete(courseClass.Id);
-        }
+        internal bool IsAvailable(int classId) => _classRepository.IsAvailable(classId);
 
-        internal bool Edit(Class courseClass)
-        {
-            if (string.IsNullOrWhiteSpace(courseClass.ClassName)) throw new BusinessException("Class name can not be empty.");
-            if (courseClass.ClassName.Length > 50) throw new BusinessException("Class name can not exceed 50 characters.");
-            if (string.IsNullOrWhiteSpace(courseClass.Instructor)) throw new BusinessException("Instructor can not be empty.");
-            if (courseClass.Instructor.Length > 50) throw new BusinessException("Instructor can not exceed 50 characters.");
-            if (courseClass.Capacity <= 0) throw new BusinessException("Capacity can not be negative.");
-            if (courseClass.StartDate >= courseClass.EndDate) throw new BusinessException("Start Date must be before End Date");
-            if (string.IsNullOrWhiteSpace(courseClass.Schedule)) throw new BusinessException("Schedule can not be empty.");
+        internal List<Class> SearchActive(string searchText) => _classRepository.SearchActive(searchText);
 
-            List<Class> classes = _classRepository.GetAll();
-
-            foreach (Class existingClass in classes)
-            {
-                if (existingClass.Id == courseClass.Id) continue;
-                
-                bool sameInstructor = existingClass.Instructor.ToLower() == courseClass.Instructor.ToLower();
-
-                bool datesOverlap = courseClass.StartDate <= existingClass.EndDate && courseClass.EndDate >= existingClass.StartDate;
-
-                if (courseClass.IsActive && existingClass.IsActive && sameInstructor && datesOverlap
-                    && ScheduleHelper.SchedulesOverlap(courseClass.Schedule, existingClass.Schedule))
-                    throw new BusinessException("This instructor already has another class at this time.");
-            }
-
-            return _classRepository.Edit(courseClass);
-        }
-
-        internal List<Class> Search(string searchText)
-        {
-            if (string.IsNullOrWhiteSpace(searchText)) return GetAll();
-
-            return _classRepository.Search(searchText.Trim());
-        }
-
-        internal List<Class> GetActive()
-        {
-            return _classRepository.GetActive();
-        }
-
-        internal bool IsAvailable(int classId)
-        {
-            return _classRepository.IsAvailable(classId);
-        }
-
-        internal List<Class> SearchActive(string searchText)
-        {
-            if(string.IsNullOrWhiteSpace(searchText)) return GetActive();
-
-            return _classRepository.SearchActive(searchText.Trim());
-        }
-
-        internal List<Class> GetByCourseId(int courseId)
-        {
-            return _classRepository.GetByCourseId(courseId);
-        }
+        internal List<Class> GetByCourseId(int courseId) => _classRepository.GetByCourseId(courseId);
+        
     }
 }

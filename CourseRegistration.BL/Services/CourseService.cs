@@ -2,6 +2,7 @@
 using CourseRegistration.Entities;
 using Framework.Common;
 using Framework.Common.Exceptions;
+using Framework.Common.Results;
 
 namespace CourseRegistration.BL.Services
 {
@@ -19,76 +20,97 @@ namespace CourseRegistration.BL.Services
             {
                 LoggingHelper.LogError(LoggingTypes.Exception, "Exception occurred while retrieving courses. Please refer to exception details.", ex);
 
-                if (ex is BusinessException)
-                    throw;
-
                 throw new BusinessException("An error occurred while retrieving courses. Please contact the system administrator.", ex);
             }
-        } 
+        }
 
-        public static bool Add(Course course) 
+        public static TransactionResult Add(Course course)
         {
             try
             {
-                return _manager.Add(course);
+                ValidationResult validationResult = _manager.Validate(course);
+
+                if (!validationResult.IsSucceeded)
+                {
+                    return new TransactionResult
+                    {
+                        IsSucceeded = false,
+                        Errors = validationResult.Validations
+                    };
+                }
+
+                return new TransactionResult
+                {
+                    IsSucceeded = _manager.Add(course)
+                };
             }
             catch (Exception ex)
             {
                 LoggingHelper.LogError(LoggingTypes.Exception, "Exception occurred while adding the course. Please refer to exception details.", ex, course);
 
-                if (ex is BusinessException)
-                    throw;
-
-                throw new BusinessException("An error occurred while adding the course. Please contact the system administrator.", ex);
+                throw new BusinessException("An error occurred while adding the course. Please contact the system admin.", ex);
             }
-        } 
+        }
 
-        public static bool Delete(Course course) 
+        public static TransactionResult Delete(Course course)
         {
             try
             {
-                return _manager.Delete(course);
+                return new TransactionResult
+                {
+                    IsSucceeded = _manager.Delete(course)
+                };
             }
             catch (Exception ex)
             {
                 LoggingHelper.LogError(LoggingTypes.Exception, "Exception occurred while deleting the course. Please refer to exception details.", ex, course);
 
-                if (ex is BusinessException)
-                    throw;
-
-                throw new BusinessException("An error occurred while deleting the course. Please contact the system administrator.", ex);
+                throw new BusinessException("An error occurred while deleting the course. Please contact the system admin.", ex);
             }
-        } 
+        }
 
-        public static bool Edit(Course course) 
+        public static TransactionResult Edit(Course course)
         {
             try
             {
-                return _manager.Edit(course);
+                ValidationResult validationResult = _manager.Validate(course);
+
+                if (!validationResult.IsSucceeded)
+                {
+                    return new TransactionResult
+                    {
+                        IsSucceeded = false,
+                        Errors = validationResult.Validations
+                    };
+                }
+
+                return new TransactionResult
+                {
+                    IsSucceeded = _manager.Edit(course)
+                };
             }
             catch (Exception ex)
             {
                 LoggingHelper.LogError(LoggingTypes.Exception, "Exception occurred while editing the course. Please refer to exception details.", ex, course);
 
-                if (ex is BusinessException)
-                    throw;
-
-                throw new BusinessException("An error occurred while editing the course. Please contact the system administrator.", ex);
+                throw new BusinessException("An error occurred while editing the course. Please contact the system admin.", ex);
             }
-        } 
+        }
 
         public static List<Course> Search(string searchText) 
         {
             try
             {
-                return _manager.Search(searchText);
+                if (string.IsNullOrWhiteSpace(searchText))
+                {
+                    return _manager.GetAll();
+                }
+
+                return _manager.Search(searchText.Trim());
             }
             catch (Exception ex)
             {
                 LoggingHelper.LogError(LoggingTypes.Exception, "Exception occurred while searching for courses. Please refer to exception details.", ex);
-
-                if (ex is BusinessException)
-                    throw;
 
                 throw new BusinessException("An error occurred while searching for courses. Please contact the system administrator.", ex);
             }
