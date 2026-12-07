@@ -37,28 +37,31 @@
             // 
             // studentsGrid
             // 
-            studentsGrid.AutoSizeColumnsMode = DataGridViewAutoSizeColumnsMode.Fill;
+            studentsGrid.AutoSizeColumnsMode = DataGridViewAutoSizeColumnsMode.AllCells;
             studentsGrid.ColumnHeadersHeightSizeMode = DataGridViewColumnHeadersHeightSizeMode.AutoSize;
-            studentsGrid.Location = new Point(40, 23);
+            studentsGrid.Location = new Point(50, 29);
+            studentsGrid.Margin = new Padding(4, 4, 4, 4);
             studentsGrid.Name = "studentsGrid";
             studentsGrid.RowHeadersWidth = 51;
-            studentsGrid.Size = new Size(715, 459);
+            studentsGrid.Size = new Size(894, 574);
             studentsGrid.TabIndex = 0;
             // 
             // studentsSearchTextBox
             // 
-            studentsSearchTextBox.Location = new Point(39, 519);
+            studentsSearchTextBox.Location = new Point(49, 649);
+            studentsSearchTextBox.Margin = new Padding(4, 4, 4, 4);
             studentsSearchTextBox.Name = "studentsSearchTextBox";
             studentsSearchTextBox.PlaceholderText = "Search for student here...";
-            studentsSearchTextBox.Size = new Size(323, 27);
+            studentsSearchTextBox.Size = new Size(403, 31);
             studentsSearchTextBox.TabIndex = 1;
             studentsSearchTextBox.TextChanged += searchStudentsTextBox_TextChanged;
             // 
             // editStudentButton
             // 
-            editStudentButton.Location = new Point(501, 517);
+            editStudentButton.Location = new Point(626, 646);
+            editStudentButton.Margin = new Padding(4, 4, 4, 4);
             editStudentButton.Name = "editStudentButton";
-            editStudentButton.Size = new Size(117, 29);
+            editStudentButton.Size = new Size(146, 36);
             editStudentButton.TabIndex = 2;
             editStudentButton.Text = "Edit Student";
             editStudentButton.UseVisualStyleBackColor = true;
@@ -66,9 +69,10 @@
             // 
             // deleteStudentButton
             // 
-            deleteStudentButton.Location = new Point(634, 517);
+            deleteStudentButton.Location = new Point(792, 646);
+            deleteStudentButton.Margin = new Padding(4, 4, 4, 4);
             deleteStudentButton.Name = "deleteStudentButton";
-            deleteStudentButton.Size = new Size(122, 29);
+            deleteStudentButton.Size = new Size(152, 36);
             deleteStudentButton.TabIndex = 3;
             deleteStudentButton.Text = "Delete Student";
             deleteStudentButton.UseVisualStyleBackColor = true;
@@ -76,14 +80,15 @@
             // 
             // StudentManagementForm
             // 
-            AutoScaleDimensions = new SizeF(8F, 20F);
+            AutoScaleDimensions = new SizeF(10F, 25F);
             AutoScaleMode = AutoScaleMode.Font;
-            ClientSize = new Size(795, 583);
+            ClientSize = new Size(994, 729);
             Controls.Add(deleteStudentButton);
             Controls.Add(editStudentButton);
             Controls.Add(studentsSearchTextBox);
             Controls.Add(studentsGrid);
             FormBorderStyle = FormBorderStyle.FixedSingle;
+            Margin = new Padding(4, 4, 4, 4);
             MaximizeBox = false;
             Name = "StudentManagementForm";
             Text = "StudentManagementForm";

@@ -34,21 +34,23 @@
             // 
             // myRegistrationsGrid
             // 
-            myRegistrationsGrid.AutoSizeColumnsMode = DataGridViewAutoSizeColumnsMode.Fill;
+            myRegistrationsGrid.AutoSizeColumnsMode = DataGridViewAutoSizeColumnsMode.AllCells;
             myRegistrationsGrid.ColumnHeadersHeightSizeMode = DataGridViewColumnHeadersHeightSizeMode.AutoSize;
-            myRegistrationsGrid.Location = new Point(27, 26);
+            myRegistrationsGrid.Location = new Point(34, 32);
+            myRegistrationsGrid.Margin = new Padding(4, 4, 4, 4);
             myRegistrationsGrid.Name = "myRegistrationsGrid";
             myRegistrationsGrid.RowHeadersWidth = 51;
-            myRegistrationsGrid.Size = new Size(762, 542);
+            myRegistrationsGrid.Size = new Size(952, 678);
             myRegistrationsGrid.TabIndex = 1;
             // 
             // RegistrationHistoryForm
             // 
-            AutoScaleDimensions = new SizeF(8F, 20F);
+            AutoScaleDimensions = new SizeF(10F, 25F);
             AutoScaleMode = AutoScaleMode.Font;
-            ClientSize = new Size(815, 611);
+            ClientSize = new Size(1019, 764);
             Controls.Add(myRegistrationsGrid);
             FormBorderStyle = FormBorderStyle.FixedSingle;
+            Margin = new Padding(4, 4, 4, 4);
             MaximizeBox = false;
             Name = "RegistrationHistoryForm";
             Text = "My Registrations";

@@ -39,61 +39,61 @@
             // 
             // ReportsGridView
             // 
-            ReportsGridView.AutoSizeColumnsMode = DataGridViewAutoSizeColumnsMode.Fill;
+            ReportsGridView.AutoSizeColumnsMode = DataGridViewAutoSizeColumnsMode.AllCells;
             ReportsGridView.ColumnHeadersHeightSizeMode = DataGridViewColumnHeadersHeightSizeMode.AutoSize;
-            ReportsGridView.Location = new Point(34, 23);
-            ReportsGridView.Margin = new Padding(2, 2, 2, 2);
+            ReportsGridView.Location = new Point(42, 29);
+            ReportsGridView.Margin = new Padding(2);
             ReportsGridView.Name = "ReportsGridView";
             ReportsGridView.RowHeadersWidth = 62;
-            ReportsGridView.Size = new Size(702, 563);
+            ReportsGridView.Size = new Size(878, 704);
             ReportsGridView.TabIndex = 0;
             // 
             // classCombo
             // 
             classCombo.FormattingEnabled = true;
-            classCombo.Location = new Point(113, 649);
-            classCombo.Margin = new Padding(2, 2, 2, 2);
+            classCombo.Location = new Point(141, 811);
+            classCombo.Margin = new Padding(2);
             classCombo.Name = "classCombo";
-            classCombo.Size = new Size(298, 28);
+            classCombo.Size = new Size(372, 33);
             classCombo.TabIndex = 1;
             classCombo.SelectedIndexChanged += classCombo_SelectedIndexChanged;
             // 
             // courseCombo
             // 
             courseCombo.FormattingEnabled = true;
-            courseCombo.Location = new Point(113, 610);
-            courseCombo.Margin = new Padding(2, 2, 2, 2);
+            courseCombo.Location = new Point(141, 762);
+            courseCombo.Margin = new Padding(2);
             courseCombo.Name = "courseCombo";
-            courseCombo.Size = new Size(298, 28);
+            courseCombo.Size = new Size(372, 33);
             courseCombo.TabIndex = 2;
             courseCombo.SelectedIndexChanged += CourseCombo_SelectedIndexChanged;
             // 
             // label1
             // 
             label1.AutoSize = true;
-            label1.Location = new Point(34, 651);
+            label1.Location = new Point(42, 814);
             label1.Margin = new Padding(2, 0, 2, 0);
             label1.Name = "label1";
-            label1.Size = new Size(42, 20);
+            label1.Size = new Size(52, 25);
             label1.TabIndex = 3;
             label1.Text = "Class";
             // 
             // label2
             // 
             label2.AutoSize = true;
-            label2.Location = new Point(34, 612);
+            label2.Location = new Point(42, 765);
             label2.Margin = new Padding(2, 0, 2, 0);
             label2.Name = "label2";
-            label2.Size = new Size(54, 20);
+            label2.Size = new Size(67, 25);
             label2.TabIndex = 4;
             label2.Text = "Course";
             // 
             // viewRegisteredStudentsButton
             // 
-            viewRegisteredStudentsButton.Location = new Point(539, 638);
-            viewRegisteredStudentsButton.Margin = new Padding(2, 2, 2, 2);
+            viewRegisteredStudentsButton.Location = new Point(674, 798);
+            viewRegisteredStudentsButton.Margin = new Padding(2);
             viewRegisteredStudentsButton.Name = "viewRegisteredStudentsButton";
-            viewRegisteredStudentsButton.Size = new Size(208, 37);
+            viewRegisteredStudentsButton.Size = new Size(260, 46);
             viewRegisteredStudentsButton.TabIndex = 5;
             viewRegisteredStudentsButton.Text = "View Registered Students";
             viewRegisteredStudentsButton.UseVisualStyleBackColor = true;
@@ -101,9 +101,9 @@
             // 
             // RegistrationReportForm
             // 
-            AutoScaleDimensions = new SizeF(8F, 20F);
+            AutoScaleDimensions = new SizeF(10F, 25F);
             AutoScaleMode = AutoScaleMode.Font;
-            ClientSize = new Size(771, 691);
+            ClientSize = new Size(964, 864);
             Controls.Add(viewRegisteredStudentsButton);
             Controls.Add(label2);
             Controls.Add(label1);
@@ -111,7 +111,7 @@
             Controls.Add(classCombo);
             Controls.Add(ReportsGridView);
             FormBorderStyle = FormBorderStyle.FixedSingle;
-            Margin = new Padding(2, 2, 2, 2);
+            Margin = new Padding(2);
             MaximizeBox = false;
             Name = "RegistrationReportForm";
             Text = "RegistrationReportForm";

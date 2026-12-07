@@ -77,7 +77,7 @@
             tabControl1.Controls.Add(addAdminTab);
             tabControl1.Controls.Add(addStudentTab);
             tabControl1.Location = new Point(-1, -1);
-            tabControl1.Margin = new Padding(4, 4, 4, 4);
+            tabControl1.Margin = new Padding(4);
             tabControl1.Name = "tabControl1";
             tabControl1.SelectedIndex = 0;
             tabControl1.Size = new Size(985, 731);
@@ -90,9 +90,9 @@
             viewUsersTab.Controls.Add(deleteUserButton);
             viewUsersTab.Controls.Add(usersGrid);
             viewUsersTab.Location = new Point(4, 34);
-            viewUsersTab.Margin = new Padding(4, 4, 4, 4);
+            viewUsersTab.Margin = new Padding(4);
             viewUsersTab.Name = "viewUsersTab";
-            viewUsersTab.Padding = new Padding(4, 4, 4, 4);
+            viewUsersTab.Padding = new Padding(4);
             viewUsersTab.Size = new Size(977, 693);
             viewUsersTab.TabIndex = 0;
             viewUsersTab.Text = "View Users";
@@ -101,7 +101,7 @@
             // userSearchTextBox
             // 
             userSearchTextBox.Location = new Point(32, 618);
-            userSearchTextBox.Margin = new Padding(4, 4, 4, 4);
+            userSearchTextBox.Margin = new Padding(4);
             userSearchTextBox.Name = "userSearchTextBox";
             userSearchTextBox.PlaceholderText = "Search by username or full name here...";
             userSearchTextBox.Size = new Size(404, 31);
@@ -111,7 +111,7 @@
             // editUserButton
             // 
             editUserButton.Location = new Point(605, 618);
-            editUserButton.Margin = new Padding(4, 4, 4, 4);
+            editUserButton.Margin = new Padding(4);
             editUserButton.Name = "editUserButton";
             editUserButton.Size = new Size(145, 36);
             editUserButton.TabIndex = 2;
@@ -122,7 +122,7 @@
             // deleteUserButton
             // 
             deleteUserButton.Location = new Point(782, 618);
-            deleteUserButton.Margin = new Padding(4, 4, 4, 4);
+            deleteUserButton.Margin = new Padding(4);
             deleteUserButton.Name = "deleteUserButton";
             deleteUserButton.Size = new Size(141, 36);
             deleteUserButton.TabIndex = 1;
@@ -133,10 +133,10 @@
             // usersGrid
             // 
             usersGrid.AllowUserToDeleteRows = false;
-            usersGrid.AutoSizeColumnsMode = DataGridViewAutoSizeColumnsMode.Fill;
+            usersGrid.AutoSizeColumnsMode = DataGridViewAutoSizeColumnsMode.AllCells;
             usersGrid.ColumnHeadersHeightSizeMode = DataGridViewColumnHeadersHeightSizeMode.AutoSize;
             usersGrid.Location = new Point(32, 24);
-            usersGrid.Margin = new Padding(4, 4, 4, 4);
+            usersGrid.Margin = new Padding(4);
             usersGrid.MultiSelect = false;
             usersGrid.Name = "usersGrid";
             usersGrid.ReadOnly = true;
@@ -159,9 +159,9 @@
             addAdminTab.Controls.Add(adminFullNameTextBox);
             addAdminTab.Controls.Add(adminUsernameTextBox);
             addAdminTab.Location = new Point(4, 34);
-            addAdminTab.Margin = new Padding(4, 4, 4, 4);
+            addAdminTab.Margin = new Padding(4);
             addAdminTab.Name = "addAdminTab";
-            addAdminTab.Padding = new Padding(4, 4, 4, 4);
+            addAdminTab.Padding = new Padding(4);
             addAdminTab.Size = new Size(977, 693);
             addAdminTab.TabIndex = 1;
             addAdminTab.Text = "Add Admin";
@@ -298,7 +298,7 @@
             addStudentTab.Controls.Add(stdFullNameTextBox);
             addStudentTab.Controls.Add(stdUsernameTextBox);
             addStudentTab.Location = new Point(4, 34);
-            addStudentTab.Margin = new Padding(4, 4, 4, 4);
+            addStudentTab.Margin = new Padding(4);
             addStudentTab.Name = "addStudentTab";
             addStudentTab.Size = new Size(977, 693);
             addStudentTab.TabIndex = 2;
@@ -480,7 +480,7 @@
             ClientSize = new Size(982, 728);
             Controls.Add(tabControl1);
             FormBorderStyle = FormBorderStyle.FixedSingle;
-            Margin = new Padding(4, 4, 4, 4);
+            Margin = new Padding(4);
             MaximizeBox = false;
             Name = "UserManagementForm";
             Text = "User Management";

@@ -34,23 +34,23 @@
             // 
             // registrationsGrid
             // 
-            registrationsGrid.AutoSizeColumnsMode = DataGridViewAutoSizeColumnsMode.Fill;
+            registrationsGrid.AutoSizeColumnsMode = DataGridViewAutoSizeColumnsMode.AllCells;
             registrationsGrid.ColumnHeadersHeightSizeMode = DataGridViewColumnHeadersHeightSizeMode.AutoSize;
-            registrationsGrid.Location = new Point(30, 21);
-            registrationsGrid.Margin = new Padding(2, 2, 2, 2);
+            registrationsGrid.Location = new Point(38, 26);
+            registrationsGrid.Margin = new Padding(2);
             registrationsGrid.Name = "registrationsGrid";
             registrationsGrid.RowHeadersWidth = 62;
-            registrationsGrid.Size = new Size(697, 575);
+            registrationsGrid.Size = new Size(871, 719);
             registrationsGrid.TabIndex = 0;
             // 
             // ClassRegistrationsForm
             // 
-            AutoScaleDimensions = new SizeF(8F, 20F);
+            AutoScaleDimensions = new SizeF(10F, 25F);
             AutoScaleMode = AutoScaleMode.Font;
-            ClientSize = new Size(756, 648);
+            ClientSize = new Size(945, 810);
             Controls.Add(registrationsGrid);
             FormBorderStyle = FormBorderStyle.FixedDialog;
-            Margin = new Padding(2, 2, 2, 2);
+            Margin = new Padding(2);
             MaximizeBox = false;
             Name = "ClassRegistrationsForm";
             Text = "ClassRegistrationForm";

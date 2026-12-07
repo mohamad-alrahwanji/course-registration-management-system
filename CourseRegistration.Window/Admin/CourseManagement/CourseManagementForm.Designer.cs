@@ -58,7 +58,7 @@
             CoursesTab.Controls.Add(viewCoursesTab);
             CoursesTab.Controls.Add(addCourseTab);
             CoursesTab.Location = new Point(0, -1);
-            CoursesTab.Margin = new Padding(4, 4, 4, 4);
+            CoursesTab.Margin = new Padding(4);
             CoursesTab.Name = "CoursesTab";
             CoursesTab.SelectedIndex = 0;
             CoursesTab.Size = new Size(1170, 826);
@@ -71,9 +71,9 @@
             viewCoursesTab.Controls.Add(deleteCourseButton);
             viewCoursesTab.Controls.Add(coursesGrid);
             viewCoursesTab.Location = new Point(4, 34);
-            viewCoursesTab.Margin = new Padding(4, 4, 4, 4);
+            viewCoursesTab.Margin = new Padding(4);
             viewCoursesTab.Name = "viewCoursesTab";
-            viewCoursesTab.Padding = new Padding(4, 4, 4, 4);
+            viewCoursesTab.Padding = new Padding(4);
             viewCoursesTab.Size = new Size(1162, 788);
             viewCoursesTab.TabIndex = 1;
             viewCoursesTab.Text = "View Courses";
@@ -82,7 +82,7 @@
             // editCourseButton
             // 
             editCourseButton.Location = new Point(738, 688);
-            editCourseButton.Margin = new Padding(4, 4, 4, 4);
+            editCourseButton.Margin = new Padding(4);
             editCourseButton.Name = "editCourseButton";
             editCourseButton.Size = new Size(161, 36);
             editCourseButton.TabIndex = 21;
@@ -93,7 +93,7 @@
             // courseSearchTextBox
             // 
             courseSearchTextBox.Location = new Point(34, 688);
-            courseSearchTextBox.Margin = new Padding(4, 4, 4, 4);
+            courseSearchTextBox.Margin = new Padding(4);
             courseSearchTextBox.Name = "courseSearchTextBox";
             courseSearchTextBox.PlaceholderText = "Search by course code or name...";
             courseSearchTextBox.Size = new Size(454, 31);
@@ -103,7 +103,7 @@
             // deleteCourseButton
             // 
             deleteCourseButton.Location = new Point(928, 686);
-            deleteCourseButton.Margin = new Padding(4, 4, 4, 4);
+            deleteCourseButton.Margin = new Padding(4);
             deleteCourseButton.Name = "deleteCourseButton";
             deleteCourseButton.Size = new Size(164, 36);
             deleteCourseButton.TabIndex = 17;
@@ -114,7 +114,7 @@
             // coursesGrid
             // 
             coursesGrid.AllowUserToAddRows = false;
-            coursesGrid.AutoSizeColumnsMode = DataGridViewAutoSizeColumnsMode.Fill;
+            coursesGrid.AutoSizeColumnsMode = DataGridViewAutoSizeColumnsMode.AllCells;
             coursesGrid.ColumnHeadersHeightSizeMode = DataGridViewColumnHeadersHeightSizeMode.AutoSize;
             coursesGrid.Location = new Point(34, 39);
             coursesGrid.Margin = new Padding(2);
@@ -140,9 +140,9 @@
             addCourseTab.Controls.Add(courseNameTextBox);
             addCourseTab.Controls.Add(courseCodeTextBox);
             addCourseTab.Location = new Point(4, 34);
-            addCourseTab.Margin = new Padding(4, 4, 4, 4);
+            addCourseTab.Margin = new Padding(4);
             addCourseTab.Name = "addCourseTab";
-            addCourseTab.Padding = new Padding(4, 4, 4, 4);
+            addCourseTab.Padding = new Padding(4);
             addCourseTab.Size = new Size(1162, 788);
             addCourseTab.TabIndex = 0;
             addCourseTab.Text = "Add Course";
