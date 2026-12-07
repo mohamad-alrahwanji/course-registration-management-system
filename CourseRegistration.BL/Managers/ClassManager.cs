@@ -26,8 +26,6 @@ namespace CourseRegistration.BL.Managers
 
         internal List<Class> GetActive() => _classRepository.GetActive();
 
-        internal bool IsAvailable(int classId) => _classRepository.IsAvailable(classId);
-
         internal List<Class> SearchActive(string searchText) => _classRepository.SearchActive(searchText);
 
         internal List<Class> GetByCourseId(int courseId) => _classRepository.GetByCourseId(courseId);

@@ -97,42 +97,6 @@ namespace CourseRegistration.DAL.DataProviders
             }
         }
 
-        internal static bool CourseCodeExists(string courseCode)
-        {
-            try
-            {
-                using SqlConnection connection = new(SQLServerHelper.DbConnectionString);
-                connection.Open();
-
-                using SqlCommand command = new("Select Count(*) from Courses Where CourseCode = @CourseCode", connection);
-                command.Parameters.AddWithValue("@CourseCode", courseCode);
-
-                return Convert.ToInt32(command.ExecuteScalar()) != 0;
-            }
-            catch (Exception ex)
-            {
-                throw new DataProviderException("SQL error occurred while checking whether the course code exists. Please refer to exception details.", ex);
-            }
-        }
-
-        internal static bool CourseNameExists(string courseName)
-        {
-            try
-            {
-                using SqlConnection connection = new(SQLServerHelper.DbConnectionString);
-                connection.Open();
-
-                using SqlCommand command = new("Select Count(*) from Courses Where CourseName = @CourseName", connection);
-                command.Parameters.AddWithValue("@CourseName", courseName);
-
-                return Convert.ToInt32(command.ExecuteScalar()) != 0;
-            }
-            catch (Exception ex)
-            {
-                throw new DataProviderException("SQL error occurred while checking whether the course name exists. Please refer to exception details.", ex);
-            }
-        }
-
         internal static bool Delete(int courseId)
         {
             try
@@ -174,44 +138,6 @@ namespace CourseRegistration.DAL.DataProviders
             catch (Exception ex)
             {
                 throw new DataProviderException("SQL error occurred while editing the course. Please refer to exception details.", ex);
-            }
-        }
-
-        internal static bool CourseCodeExists(string courseCode, int excludedCourseId)
-        {
-            try
-            {
-                using SqlConnection connection = new(SQLServerHelper.DbConnectionString);
-                connection.Open();
-
-                using SqlCommand command = new("Select Count(*) from Courses Where CourseCode = @CourseCode And Id <> @Id", connection);
-                command.Parameters.AddWithValue("@CourseCode", courseCode);
-                command.Parameters.AddWithValue("@Id", excludedCourseId);
-
-                return Convert.ToInt32(command.ExecuteScalar()) != 0;
-            }
-            catch (Exception ex)
-            {
-                throw new DataProviderException("SQL error occurred while checking whether the course code exists. Please refer to exception details.", ex);
-            }
-        }
-
-        internal static bool CourseNameExists(string courseName, int excludedCourseId)
-        {
-            try
-            {
-                using SqlConnection connection = new(SQLServerHelper.DbConnectionString);
-                connection.Open();
-
-                using SqlCommand command = new("Select Count(*) from Courses Where CourseName = @CourseName And Id <> @Id", connection);
-                command.Parameters.AddWithValue("@CourseName", courseName);
-                command.Parameters.AddWithValue("@Id", excludedCourseId);
-
-                return Convert.ToInt32(command.ExecuteScalar()) != 0;
-            }
-            catch (Exception ex)
-            {
-                throw new DataProviderException("SQL error occurred while checking whether the course name exists. Please refer to exception details.", ex);
             }
         }
 

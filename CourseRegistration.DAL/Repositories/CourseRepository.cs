@@ -16,14 +16,6 @@ namespace CourseRegistration.DAL.Repositories
 
         public bool Edit(Course course) => CourseDataProvider.Edit(course);
 
-        public bool CourseCodeExists(string courseCode) => CourseDataProvider.CourseCodeExists(courseCode);
-
-        public bool CourseNameExists(string courseName) => CourseDataProvider.CourseNameExists(courseName);
-
-        public bool CourseCodeExists(string courseCode, int excludedCourseId) => CourseDataProvider.CourseCodeExists(courseCode, excludedCourseId);
-
-        public bool CourseNameExists(string courseName, int excludedCourseId) => CourseDataProvider.CourseNameExists(courseName, excludedCourseId);
-
         public List<Course> Search(string searchText) => CourseDataProvider.Search(searchText);
     }
 }

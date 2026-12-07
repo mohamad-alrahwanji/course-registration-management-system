@@ -120,25 +120,6 @@ namespace CourseRegistration.DAL.DataProviders
             }
         }
 
-        internal static bool UsernameExists(string username)
-        {
-            try
-            {
-                using SqlConnection connection = new(SQLServerHelper.DbConnectionString);
-                connection.Open();
-
-                using SqlCommand command = new("Select Count(*) from Users where Username = @Username", connection);
-
-                command.Parameters.AddWithValue("@Username", username);
-
-                return Convert.ToInt32(command.ExecuteScalar()) == 1;
-            }
-            catch (Exception ex)
-            {
-                throw new DataProviderException("SQL error occurred while checking whether the username exists. Please refer to exception details.", ex);
-            }
-        }
-
         internal static bool Edit(User user, bool passwordChanged)
         {
             try
@@ -176,26 +157,6 @@ namespace CourseRegistration.DAL.DataProviders
                 throw new DataProviderException("SQL error occurred while editing the user. Please refer to exception details.", ex);
             }
 
-        }
-
-        internal static bool UsernameExists(string username, int excludedUserId)
-        {
-            try
-            {
-                using SqlConnection connection = new(SQLServerHelper.DbConnectionString);
-                connection.Open();
-
-                using SqlCommand command = new("Select Count(*) From Users Where Username = @Username AND Id <> @Id", connection);
-
-                command.Parameters.AddWithValue("@Username", username);
-                command.Parameters.AddWithValue("@Id", excludedUserId);
-
-                return Convert.ToInt32(command.ExecuteScalar()) > 0;
-            }
-            catch (Exception ex)
-            {
-                throw new DataProviderException("SQL error occurred while checking whether the username exists. Please refer to exception details.", ex);
-            }
         }
 
         internal static bool Delete(int userId)

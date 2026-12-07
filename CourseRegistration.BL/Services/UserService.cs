@@ -64,21 +64,6 @@ namespace CourseRegistration.BL.Services
             }
         }
 
-        public static bool UsernameExists(string username) 
-        {
-            try
-            {
-                return _manager.UsernameExists(username);
-            }
-            catch (Exception ex)
-            {
-                LoggingHelper.LogError(LoggingTypes.Exception, 
-                    "Exception occurred while checking whether the username exists. Please refer to exception details.", ex);
-
-                throw new BusinessException("An error occurred while checking username availability. Please contact the system administrator.", ex);
-            }
-        }
-
         public static TransactionResult Edit(UserWithPassword userWithPassword)
         {
             try

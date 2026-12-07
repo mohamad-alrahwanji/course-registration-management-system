@@ -136,21 +136,6 @@ namespace CourseRegistration.BL.Services
             }
         } 
 
-        public static bool IsAvailable(int classId) 
-        {
-            try
-            {
-                return _manager.IsAvailable(classId);
-            }
-            catch (Exception ex)
-            {
-                LoggingHelper.LogError(LoggingTypes.Exception, 
-                    "Exception occurred while checking class availability. Please refer to exception details.", ex, classId);
-
-                throw new BusinessException("An error occurred while checking class availability. Please contact the system administrator.", ex);
-            }
-        } 
-
         public static List<Class> SearchActive(string searchText) 
         {
             try

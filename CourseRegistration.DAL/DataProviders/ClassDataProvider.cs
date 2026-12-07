@@ -248,26 +248,6 @@ internal static class ClassDataProvider
         }
     }
 
-    internal static bool IsAvailable(int classId)
-    {
-        try
-        {
-            using SqlConnection connection = new(SQLServerHelper.DbConnectionString);
-            connection.Open();
-
-            using SqlCommand command = new("Select Count(*) From Classes Where Id = @Id And IsActive = 1 And (Select Count(*) From " +
-                "Registrations Where Registrations.ClassId = Classes.Id And Registrations.Status = 'Active') < Capacity", connection);
-
-            command.Parameters.AddWithValue("@Id", classId);
-
-            return Convert.ToInt32(command.ExecuteScalar()) != 0;
-        }
-        catch (Exception ex)
-        {
-            throw new DataProviderException("SQL error occurred while checking class availability. Please refer to exception details.", ex);
-        }
-    }
-
     internal static List<Class> SearchActive(string searchText)
     {
         try
@@ -358,25 +338,6 @@ internal static class ClassDataProvider
         catch (Exception ex)
         {
             throw new DataProviderException("SQL error occurred while retrieving classes by course ID. Please refer to exception details.", ex);
-        }
-    }
-
-    internal static string GetSchedule(int classId)
-    {
-        try
-        {
-            using SqlConnection connection = new(SQLServerHelper.DbConnectionString);
-            connection.Open();
-
-            using SqlCommand command = new("Select Schedule From Classes Where Id = @ClassId", connection);
-
-            command.Parameters.AddWithValue("@ClassId", classId);
-
-            return (string)command.ExecuteScalar();
-        }
-        catch (Exception ex)
-        {
-            throw new DataProviderException("SQL error occurred while retrieving the class schedule. Please refer to exception details.", ex);
         }
     }
 }

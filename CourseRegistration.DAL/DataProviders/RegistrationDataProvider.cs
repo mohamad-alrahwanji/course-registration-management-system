@@ -103,27 +103,6 @@ namespace CourseRegistration.DAL.DataProviders
             }
         }
 
-        internal static bool Exists(int studentId, int classId)
-        {
-            try
-            {
-                using SqlConnection connection = new(SQLServerHelper.DbConnectionString);
-                connection.Open();
-
-                using SqlCommand command = new("Select Count(*) From Registrations Where StudentId = @StudentId And ClassId = @ClassId " +
-                    "And Status = 'Active'", connection);
-
-                command.Parameters.AddWithValue("@StudentId", studentId);
-                command.Parameters.AddWithValue("@ClassId", classId);
-
-                return Convert.ToInt32(command.ExecuteScalar()) != 0;
-            }
-            catch (Exception ex)
-            {
-                throw new DataProviderException("SQL error occurred while checking whether the registration exists. Please refer to exception details.", ex);
-            }
-        }
-
         internal static bool Cancel(int registrationId)
         {
             try
@@ -219,28 +198,6 @@ namespace CourseRegistration.DAL.DataProviders
             catch (Exception ex)
             {
                 throw new DataProviderException("SQL error occurred while retrieving registrations by class ID. Please refer to exception details.", ex);
-            }
-        }
-
-        internal static bool HasActiveRegistrationInCourse(int studentId, int classId)
-        {
-            try
-            {
-                using SqlConnection connection = new(SQLServerHelper.DbConnectionString);
-                connection.Open();
-
-                using SqlCommand command = new("Select Count(*) From Registrations Inner Join Classes On Registrations.ClassId = Classes.Id " +
-                    "Where Registrations.StudentId = @StudentId And Registrations.Status = 'Active' " +
-                    "And Classes.CourseId = (Select CourseId From Classes Where Id = @ClassId)", connection);
-
-                command.Parameters.AddWithValue("@StudentId", studentId);
-                command.Parameters.AddWithValue("@ClassId", classId);
-
-                return Convert.ToInt32(command.ExecuteScalar()) != 0;
-            }
-            catch (Exception ex)
-            {
-                throw new DataProviderException("SQL error occurred while checking for an active registration in the course. Please refer to exception details.", ex);
             }
         }
     }

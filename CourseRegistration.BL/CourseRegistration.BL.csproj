@@ -16,4 +16,8 @@
     <ProjectReference Include="..\CourseRegistration.Entities\CourseRegistration.Entities.csproj" />
   </ItemGroup>
 
+  <ItemGroup>
+    <Folder Include="Helpers\" />
+  </ItemGroup>
+
 </Project>

@@ -14,11 +14,7 @@ namespace CourseRegistration.DAL.Repositories
 
         public ValidationResult ValidateLogin(string username) => UserDataProvider.ValidateLogin(username);
 
-        public bool UsernameExists(string username) => UserDataProvider.UsernameExists(username);
-
         public bool Edit(User user, bool passwordChanged) => UserDataProvider.Edit(user, passwordChanged);
-
-        public bool UsernameExists(string username, int excludedUserId) => UserDataProvider.UsernameExists(username, excludedUserId);
 
         public bool Delete(int userId) => UserDataProvider.Delete(userId);
 

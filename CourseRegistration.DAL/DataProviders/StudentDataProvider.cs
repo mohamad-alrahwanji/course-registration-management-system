@@ -130,58 +130,6 @@ namespace CourseRegistration.DAL.DataProviders
             }
         }
 
-        internal static bool UsernameExists(string username)
-        {
-            try
-            {
-                using SqlConnection connection = new(SQLServerHelper.DbConnectionString);
-                connection.Open();
-
-                using SqlCommand command = new("Select Count(*) from Users Where Username = @Username", connection);
-                command.Parameters.AddWithValue("@Username", username);
-
-                return Convert.ToInt32(command.ExecuteScalar()) != 0;
-            }
-            catch (Exception ex)
-            {
-                throw new DataProviderException("SQL error occurred while checking whether the username exists. Please refer to exception details.", ex);
-            }
-        }
-        internal static bool StudentNumberExists(string studentNumber)
-        {
-            try
-            {
-                using SqlConnection connection = new(SQLServerHelper.DbConnectionString);
-                connection.Open();
-
-                using SqlCommand command = new("Select Count(*) from Students Where StudentNumber = @StudentNumber", connection);
-                command.Parameters.AddWithValue("@StudentNumber", studentNumber);
-
-                return Convert.ToInt32(command.ExecuteScalar()) != 0;
-            }
-            catch (Exception ex)
-            {
-                throw new DataProviderException("SQL error occurred while checking whether the student number exists. Please refer to exception details.", ex);
-            }
-        }
-        internal static bool EmailExists(string email)
-        {
-            try
-            {
-                using SqlConnection connection = new(SQLServerHelper.DbConnectionString);
-                connection.Open();
-
-                using SqlCommand command = new("Select Count(*) from Students Where Email = @Email", connection);
-                command.Parameters.AddWithValue("@Email", email);
-
-                return Convert.ToInt32(command.ExecuteScalar()) != 0;
-            }
-            catch (Exception ex)
-            {
-                throw new DataProviderException("SQL error occurred while checking whether the email exists. Please refer to exception details.", ex);
-            }
-        }
-
         internal static List<Student> Search(string searchText)
         {
             try
@@ -350,65 +298,6 @@ namespace CourseRegistration.DAL.DataProviders
             catch (Exception ex)
             {
                 throw new DataProviderException("SQL error occurred while editing the student. Please refer to exception details.", ex);
-            }
-        }
-
-        internal static bool UsernameExists(string username, int excludedId)
-        {
-            try
-            {
-                using SqlConnection connection = new(SQLServerHelper.DbConnectionString);
-                connection.Open();
-
-                using SqlCommand command = new("Select Count(*) from Users Where Username = @Username And Id <> @Id", connection);
-
-                command.Parameters.AddWithValue("@Username", username);
-                command.Parameters.AddWithValue("@Id", excludedId);
-
-                return Convert.ToInt32(command.ExecuteScalar()) != 0;
-            }
-            catch (Exception ex)
-            {
-                throw new DataProviderException("SQL error occurred while checking whether the username exists. Please refer to exception details.", ex);
-            }
-        }
-        internal static bool StudentNumberExists(string studentNumber, int excludedId)
-        {
-            try
-            {
-                using SqlConnection connection = new(SQLServerHelper.DbConnectionString);
-                connection.Open();
-
-                using SqlCommand command = new("Select Count(*) from Students Where StudentNumber = @StudentNumber And Id <> @Id", connection);
-
-                command.Parameters.AddWithValue("@StudentNumber", studentNumber);
-                command.Parameters.AddWithValue("@Id", excludedId);
-
-                return Convert.ToInt32(command.ExecuteScalar()) != 0;
-            }
-            catch (Exception ex)
-            {
-                throw new DataProviderException("SQL error occurred while checking whether the student number exists. Please refer to exception details.", ex);
-            }
-
-        }
-        internal static bool EmailExists(string email, int excludedId)
-        {
-            try
-            {
-                using SqlConnection connection = new(SQLServerHelper.DbConnectionString);
-                connection.Open();
-
-                using SqlCommand command = new("Select Count(*) from Students Where Email = @Email And Id <> @Id", connection);
-
-                command.Parameters.AddWithValue("@Email", email);
-                command.Parameters.AddWithValue("@Id", excludedId);
-
-                return Convert.ToInt32(command.ExecuteScalar()) != 0;
-            }
-            catch (Exception ex)
-            {
-                throw new DataProviderException("SQL error occurred while checking whether the email exists. Please refer to exception details.", ex);
             }
         }
 

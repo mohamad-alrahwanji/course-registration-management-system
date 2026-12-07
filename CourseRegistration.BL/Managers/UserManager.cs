@@ -21,8 +21,6 @@ namespace CourseRegistration.BL.Managers
 
         internal ValidationResult ValidateLogin(string username) => _userRepository.ValidateLogin(username);
 
-        internal bool UsernameExists(string username) => _userRepository.UsernameExists(username);
-
         internal bool Edit(User user, bool changePassword) => _userRepository.Edit(user, changePassword);
 
         internal bool Delete(User user) => _userRepository.Delete(user.Id);
