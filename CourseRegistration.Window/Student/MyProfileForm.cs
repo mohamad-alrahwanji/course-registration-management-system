@@ -3,6 +3,7 @@ using CourseRegistration.Entities;
 using Framework.Common;
 using Framework.Common.Exceptions;
 using Framework.Common.Results;
+using System.Text.RegularExpressions;
 
 namespace CourseRegistration.Window
 {
@@ -63,6 +64,12 @@ namespace CourseRegistration.Window
                 if (string.IsNullOrWhiteSpace(student.Phone))
                 {
                     MessageBox.Show("Phone cannot be empty.");
+                    return;
+                }
+
+                if (!Regex.IsMatch(student.Phone, @"^\+?[0-9]{7,15}$"))
+                {
+                    MessageBox.Show("Invalid phone number.");
                     return;
                 }
 

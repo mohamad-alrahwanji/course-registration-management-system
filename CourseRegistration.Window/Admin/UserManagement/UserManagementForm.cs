@@ -4,6 +4,7 @@ using Framework.Common;
 using Framework.Common.Exceptions;
 using Framework.Common.Results;
 using System.Text.RegularExpressions;
+using System.ComponentModel.DataAnnotations;
 
 namespace CourseRegistration.Window
 {
@@ -268,9 +269,21 @@ namespace CourseRegistration.Window
                     return;
                 }
 
+                if (!Regex.IsMatch(student.Email, @"^[^@\s]+@[^@\s]+\.[^@\s]+$"))
+                {
+                    MessageBox.Show("Invalid email address.");
+                    return;
+                }
+
                 if (string.IsNullOrWhiteSpace(student.Phone))
                 {
                     MessageBox.Show("Phone cannot be empty.");
+                    return;
+                }
+
+                if (!Regex.IsMatch(student.Phone, @"^\+?[0-9]{7,15}$"))
+                {
+                    MessageBox.Show("Invalid phone number.");
                     return;
                 }
 
