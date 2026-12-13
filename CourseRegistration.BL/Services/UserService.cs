@@ -13,7 +13,7 @@ namespace CourseRegistration.BL.Services
 
         private static readonly PasswordHasher<User> _passwordHasher = new();
 
-        public static List<User> GetAll() 
+        public static List<User> GetAll()
         {
             try
             {
@@ -125,7 +125,7 @@ namespace CourseRegistration.BL.Services
             }
         }
 
-        public static List<User> Search(string searchText) 
+        public static List<User> Search(string searchText)
         {
             try
             {
@@ -158,13 +158,13 @@ namespace CourseRegistration.BL.Services
                     {
                         IsSucceeded = false,
                         Errors = new List<ActionResult>
-                {
-                    new ActionResult
-                    {
-                        Status = "0101",
-                        Message = "Invalid username or password."
-                    }
-                }
+                        {
+                            new ActionResult
+                            {
+                                Status = "0101",
+                                Message = "Invalid username or password."
+                            }
+                        }
                     };
                 }
 
