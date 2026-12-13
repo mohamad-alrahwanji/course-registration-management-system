@@ -2,6 +2,7 @@
   <Project Path="CourseRegistration.BL/CourseRegistration.BL.csproj" />
   <Project Path="CourseRegistration.DAL/CourseRegistration.DAL.csproj" />
   <Project Path="CourseRegistration.Entities/CourseRegistration.Entities.csproj" />
+  <Project Path="CourseRegistration.Web/CourseRegistration.Web.csproj" Id="279ef452-7439-4082-9128-2e9cca6514b8" />
   <Project Path="CourseRegistration.Window/CourseRegistration.Window.csproj" />
   <Project Path="Framework.Common/Framework.Common.csproj" Id="59038b07-3966-4dd8-8be7-2147f5f3358e" />
 </Solution>
