@@ -1,3 +1,4 @@
+using Microsoft.AspNetCore.Authentication.Cookies;
 namespace CourseRegistration.Web
 {
     public class Program
@@ -8,6 +9,13 @@ namespace CourseRegistration.Web
 
             // Add services to the container.
             builder.Services.AddControllersWithViews();
+
+            builder.Services.AddAuthentication(CookieAuthenticationDefaults.AuthenticationScheme)
+                .AddCookie(options =>
+                {
+                    options.LoginPath = "/Account/Login";
+                    options.AccessDeniedPath = "/Account/AccessDenied";
+                });
 
             var app = builder.Build();
 
@@ -22,6 +30,7 @@ namespace CourseRegistration.Web
             app.UseHttpsRedirection();
             app.UseRouting();
 
+            app.UseAuthentication();
             app.UseAuthorization();
 
             app.MapStaticAssets();
