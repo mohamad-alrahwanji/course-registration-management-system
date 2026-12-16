@@ -44,13 +44,13 @@
   <table class="table table-selectable card-table table-vcenter text-nowrap datatable">
     <thead>
   <tr>
-    <th><button type="button" class="@GetSortClass("Id")" value="Id">ID</button></th>
-    <th><button type="button" class="@GetSortClass("CourseCode")" value="CourseCode">Course Code</button></th>
-    <th><button type="button" class="@GetSortClass("CourseName")" value="CourseName">Course Name</button></th>
-    <th><button type="button" class="@GetSortClass("CreditHours")" value="CreditHours">Credit Hours</button></th>
-    <th><button type="button" class="@GetSortClass("Description")" value="Description">Description</button></th>
-    <th><button type="button" class="@GetSortClass("IsActive")" value="IsActive">Status</button></th>
-    <th><span class="visually-hidden">Actions</span></th>
+    <th class="sticky-actions"><button type="button" class="@GetSortClass("Id")" value="Id">ID</button></th>
+    <th class="sticky-actions"><button type="button" class="@GetSortClass("CourseCode")" value="CourseCode">Course Code</button></th>
+    <th class="sticky-actions"><button type="button" class="@GetSortClass("CourseName")" value="CourseName">Course Name</button></th>
+    <th class="sticky-actions"><button type="button" class="@GetSortClass("CreditHours")" value="CreditHours">Credit Hours</button></th>
+    <th class="sticky-actions"><button type="button" class="@GetSortClass("Description")" value="Description">Description</button></th>
+    <th class="sticky-actions"><button type="button" class="@GetSortClass("IsActive")" value="IsActive">Status</button></th>
+    <th class="sticky-actions"><span class="visually-hidden">Actions</span></th>
   </tr>
 </thead>
 
@@ -72,7 +72,7 @@
             {
               <td><span class="badge bg-danger me-1"></span>Inactive</td>
             }
-            <td class="text-end">
+            <td class="text-end sticky-actions">
               <div class="dropdown">
                 <button class="btn dropdown-toggle align-text-top" data-bs-toggle="dropdown" data-bs-popper-config='{"strategy":"fixed"}'>Actions</button>
                 <div class="dropdown-menu dropdown-menu-end">

@@ -1,8 +1,9 @@
 ﻿using CourseRegistration.Entities;
 using Framework.Common;
 using Framework.Common.Exceptions;
-using Microsoft.Data.SqlClient;
+using Framework.Common.Pagination;
 using Framework.Common.Results;
+using Microsoft.Data.SqlClient;
 using System.Data;
 
 namespace CourseRegistration.DAL.DataProviders;
@@ -338,6 +339,138 @@ internal static class ClassDataProvider
         catch (Exception ex)
         {
             throw new DataProviderException("SQL error occurred while retrieving classes by course ID. Please refer to exception details.", ex);
+        }
+    }
+
+    internal static PagedResult<Class> GetPaged(PagedRequest request)
+    {
+        try
+        {
+            PagedResult<Class> result = new();
+
+            string sortColumn = request.ColumnToSort switch
+            {
+                "Id" => "Classes.Id",
+                "CourseCode" => "Courses.CourseCode",
+                "CourseName" => "Courses.CourseName",
+                "ClassName" => "Classes.ClassName",
+                "Instructor" => "Classes.Instructor",
+                "Capacity" => "Classes.Capacity",
+                "RegisteredCount" => "RegisteredCount",
+                "StartDate" => "Classes.StartDate",
+                "EndDate" => "Classes.EndDate",
+                "Schedule" => "Classes.Schedule",
+                "IsActive" => "Classes.IsActive",
+                _ => "Classes.Id"
+            };
+
+            string sortDirection = request.SortDescending ? "Desc" : "Asc";
+
+            int offset = (request.PageNumber - 1) * request.PageSize;
+
+            using SqlConnection connection = new(SQLServerHelper.DbConnectionString);
+            connection.Open();
+
+            string orderBy = $"{sortColumn} {sortDirection}";
+
+            if (sortColumn != "Classes.Id")
+            {
+                orderBy += ", Classes.Id ASC";
+            }
+
+            using SqlCommand command = new("Select Count(*) From Classes Inner Join Courses On Classes.CourseId = Courses.Id " +
+                "Where Classes.ClassName Like @Search Or Courses.CourseName Like @Search; " +
+                "Select Classes.Id, Classes.ClassName, Classes.Instructor, Classes.Capacity, Classes.StartDate, Classes.EndDate, Classes.Schedule," +
+                "Classes.IsActive, Classes.CourseId, Courses.CourseName, Courses.CourseCode, " +
+                "(Select Count(*) From Registrations Where Registrations.ClassId = Classes.Id And Registrations.Status = 'Active') As RegisteredCount " +
+                "From Classes Inner Join Courses On Classes.CourseId = Courses.Id Where Classes.ClassName Like @Search Or Courses.CourseName Like @Search " +
+                $"Order By {orderBy} Offset @Offset Rows Fetch Next @PageSize Rows Only;", connection);
+
+            command.Parameters.AddWithValue("@Search", $"%{request.SearchText}%");
+            command.Parameters.AddWithValue("@Offset", offset);
+            command.Parameters.AddWithValue("@PageSize", request.PageSize);
+
+            using SqlDataReader reader = command.ExecuteReader();
+
+            if (reader.Read())
+            {
+                result.TotalCount = reader.GetInt32(0);
+            }
+
+            reader.NextResult();
+
+            while (reader.Read())
+            {
+                Class courseClass = new Class
+                {
+                    Id = (int)reader["Id"],
+                    CourseCode = (string)reader["CourseCode"],
+                    CourseId = (int)reader["CourseId"],
+                    ClassName = (string)reader["ClassName"],
+                    CourseName = (string)reader["CourseName"],
+                    Instructor = (string)reader["Instructor"],
+                    Capacity = (int)reader["Capacity"],
+                    RegisteredCount = (int)reader["RegisteredCount"],
+                    StartDate = (DateTime)reader["StartDate"],
+                    EndDate = (DateTime)reader["EndDate"],
+                    Schedule = (string)reader["Schedule"],
+                    IsActive = (bool)reader["IsActive"]
+                };
+
+                result.Items.Add(courseClass);
+            }
+
+            return result;
+        }
+        catch (Exception ex)
+        {
+            throw new DataProviderException("SQL error occurred while retrieving paginated classes. Please refer to exception details.", ex);
+        }
+    }
+
+    internal static Class? GetById(int id)
+    {
+        try
+        {
+            using SqlConnection connection = new(SQLServerHelper.DbConnectionString);
+            connection.Open();
+
+            using SqlCommand command = new("Select Classes.Id, Classes.ClassName, Classes.Instructor, Classes.Capacity, Classes.StartDate, Classes.EndDate, " +
+                "Classes.Schedule, Classes.IsActive, Classes.CourseId, Courses.CourseName, Courses.CourseCode, " +
+                "(Select Count(*) From Registrations Where Registrations.ClassId = Classes.Id And Registrations.Status = 'Active') As RegisteredCount " +
+                "From Classes Inner Join Courses On Classes.CourseId = Courses.Id " +
+                "Where Classes.Id = @Id", connection);
+
+            command.Parameters.AddWithValue("@Id", id);
+
+            using SqlDataReader reader = command.ExecuteReader();
+
+            if (reader.Read())
+            {
+                Class courseClass = new Class
+                {
+                    Id = (int)reader["Id"],
+                    CourseCode = (string)reader["CourseCode"],
+                    CourseId = (int)reader["CourseId"],
+                    ClassName = (string)reader["ClassName"],
+                    CourseName = (string)reader["CourseName"],
+                    Instructor = (string)reader["Instructor"],
+                    Capacity = (int)reader["Capacity"],
+                    RegisteredCount = (int)reader["RegisteredCount"],
+                    StartDate = (DateTime)reader["StartDate"],
+                    EndDate = (DateTime)reader["EndDate"],
+                    Schedule = (string)reader["Schedule"],
+                    IsActive = (bool)reader["IsActive"]
+                };
+
+                return courseClass;
+            }
+
+            return null;
+        }
+        catch (Exception ex)
+        {
+            throw new DataProviderException("SQL error occurred while retrieving the class. Please refer to exception details.", ex);
         }
     }
 }

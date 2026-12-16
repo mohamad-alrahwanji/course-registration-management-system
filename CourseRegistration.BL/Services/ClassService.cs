@@ -2,6 +2,7 @@
 using CourseRegistration.Entities;
 using Framework.Common;
 using Framework.Common.Exceptions;
+using Framework.Common.Pagination;
 using Framework.Common.Results;
 
 namespace CourseRegistration.BL.Services
@@ -169,7 +170,48 @@ namespace CourseRegistration.BL.Services
 
                 throw new BusinessException("An error occurred while retrieving classes. Please contact the system administrator.", ex);
             }
-        } 
+        }
 
+        public static PagedResult<Class> GetPaged(PagedRequest request)
+        {
+            try
+            {
+                if (request.PageNumber < 1)
+                {
+                    request.PageNumber = 1;
+                }
+
+                if (request.PageSize < 1 || request.PageSize > 100)
+                {
+                    request.PageSize = 10;
+                }
+
+                request.SearchText = request.SearchText?.Trim() ?? string.Empty;
+
+                return _manager.GetPaged(request);
+            }
+            catch (Exception ex)
+            {
+                LoggingHelper.LogError(LoggingTypes.Exception,
+                    "Exception occurred while retrieving paginated classes. Please refer to exception details.", ex);
+
+                throw new BusinessException("An error occurred while retrieving classes. Please contact the system administrator.", ex);
+            }
+        }
+
+        public static Class? GetById(int id)
+        {
+            try
+            {
+                return _manager.GetById(id);
+            }
+            catch (Exception ex)
+            {
+                LoggingHelper.LogError(LoggingTypes.Exception,
+                    "Exception occurred while retrieving the class. Please refer to exception details.", ex, id);
+
+                throw new BusinessException("An error occurred while retrieving the class. Please contact the system admin.", ex);
+            }
+        }
     }
 }

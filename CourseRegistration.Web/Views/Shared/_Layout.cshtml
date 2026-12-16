@@ -18,6 +18,20 @@
   <link href="~/tabler/dist/css/tabler-vendors.min.css" rel="stylesheet" />
   <link href="~/tabler/dist/css/tabler-themes.min.css" rel="stylesheet" />
   <!-- END PLUGINS STYLES -->
+
+  <style>
+    .table .sticky-actions {
+        position: sticky;
+        right: 0;
+        z-index: 2;
+        background-color: var(--tblr-bg-surface);
+        border-left: 1px solid var(--tblr-border-color);
+    }
+
+    .table .sticky-actions:focus-within {
+        z-index: 3;
+    }
+  </style>
 </head>
 
 <body>

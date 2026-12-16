@@ -1,0 +1,98 @@
+﻿@model ClassListViewModel
+
+<div class="page-body">
+  <div class="container-xl">
+    <div class="row row-cards">
+      <div class="col-12">
+        <div class="card">
+          <div class="card-header">
+            <h2 class="card-title">Classes</h2>
+            <a asp-controller="Classes" asp-action="Add" class="btn btn-primary btn-sm ms-auto">Add Class</a>
+          </div>
+
+          <div class="card-body border-bottom py-2">
+            <div class="d-flex align-items-center">
+              <div class="text-secondary">
+                Show
+                <div class="mx-2 d-inline-block">
+                  <input id="pageSize" type="text" class="form-control form-control-sm" value="@Model.Request.PageSize" size="3" />
+                </div>
+                entries
+              </div>
+
+              <div class="ms-auto text-secondary">
+                Search:
+                <div class="ms-2 d-inline-block">
+                  <input id="searchText" type="text" class="form-control form-control-sm" value="@Model.Request.SearchText" />
+                </div>
+              </div>
+            </div>
+          </div>
+          @{
+            if (TempData["Error"] != null)
+            {
+              <div class="card-body border-bottom py-2 text-danger">
+                @TempData["Error"]
+              </div>
+            }
+          }
+
+          <div id="classTable">
+            <partial name="_ClassTable" model="Model" />
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+  var columnToSort = "Id";
+  var sortDescending = false;
+
+  async function loadClasses(pageNumber) {
+      var searchText = document.getElementById("searchText").value;
+      var pageSize = document.getElementById("pageSize").value;
+
+      var response = await fetch("/Classes/Search?SearchText=" + encodeURIComponent(searchText) +
+          "&PageNumber=" + pageNumber +
+          "&PageSize=" + encodeURIComponent(pageSize) +
+          "&ColumnToSort=" + encodeURIComponent(columnToSort) +
+          "&SortDescending=" + sortDescending);
+
+      if (response.ok) {
+          document.getElementById("classTable").innerHTML = await response.text();
+      }
+  }
+
+  document.getElementById("searchText").addEventListener("input", function() {
+      loadClasses(1);
+  });
+
+  document.getElementById("pageSize").addEventListener("change", function() {
+      loadClasses(1);
+  });
+
+  document.getElementById("classTable").addEventListener("click", function(event) {
+      var pageButton = event.target.closest("button.page-link");
+
+      if (pageButton != null) {
+          loadClasses(pageButton.value);
+      }
+
+      var sortButton = event.target.closest("button.table-sort");
+
+      if (sortButton != null) {
+          if (columnToSort == sortButton.value) {
+              sortDescending = !sortDescending;
+          }
+          else {
+              columnToSort = sortButton.value;
+              sortDescending = false;
+          }
+
+          loadClasses(1);
+      }
+  });
+
+</script>
