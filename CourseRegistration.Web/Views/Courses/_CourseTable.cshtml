@@ -1,0 +1,135 @@
+﻿@model CourseListViewModel
+
+@{
+
+  string selectedColumn = Model.Request.ColumnToSort;
+
+  if (string.IsNullOrEmpty(selectedColumn))
+  {
+    selectedColumn = "Id";
+  }
+
+  string GetSortClass(string column)
+  {
+    if (column == selectedColumn)
+    {
+      if (Model.Request.SortDescending)
+      {
+        return "table-sort desc";
+      }
+
+      return "table-sort asc";
+    }
+
+    return "table-sort";
+  }
+
+  int totalCount = Model.Result.TotalCount;
+
+  int firstEntry = Model.Result.Items.Count == 0 ? 0 : (Model.Request.PageNumber - 1) * Model.Request.PageSize + 1;
+
+  int lastEntry = Model.Result.Items.Count == 0 ? 0 : firstEntry + Model.Result.Items.Count - 1;
+
+  int totalPages = (int)Math.Ceiling((decimal)totalCount / Model.Request.PageSize);
+
+  int previousPage = Model.Request.PageNumber - 1;
+  int nextPage = Model.Request.PageNumber + 1;
+
+  bool disablePrevious = Model.Request.PageNumber <= 1;
+  bool disableNext = Model.Request.PageNumber >= totalPages;
+}
+
+<!--BEGIN TABLE-->
+<div class="table-responsive" tabindex="0">
+  <table class="table table-selectable card-table table-vcenter text-nowrap datatable">
+    <thead>
+  <tr>
+    <th><button type="button" class="@GetSortClass("Id")" value="Id">ID</button></th>
+    <th><button type="button" class="@GetSortClass("CourseCode")" value="CourseCode">Course Code</button></th>
+    <th><button type="button" class="@GetSortClass("CourseName")" value="CourseName">Course Name</button></th>
+    <th><button type="button" class="@GetSortClass("CreditHours")" value="CreditHours">Credit Hours</button></th>
+    <th><button type="button" class="@GetSortClass("Description")" value="Description">Description</button></th>
+    <th><button type="button" class="@GetSortClass("IsActive")" value="IsActive">Status</button></th>
+    <th><span class="visually-hidden">Actions</span></th>
+  </tr>
+</thead>
+
+    <tbody>
+      @{
+        foreach (var course in Model.Result.Items)
+        {
+          <tr>
+            <td>@course.Id</td>
+            <td>@course.CourseCode</td>
+            <td>@course.CourseName</td>
+            <td>@course.CreditHours</td>
+            <td>@course.Description</td>
+            @if (course.IsActive)
+            {
+              <td><span class="badge bg-success me-1"></span>Active</td>
+            }
+            else
+            {
+              <td><span class="badge bg-danger me-1"></span>Inactive</td>
+            }
+            <td class="text-end">
+              <div class="dropdown">
+                <button class="btn dropdown-toggle align-text-top" data-bs-toggle="dropdown" data-bs-popper-config='{"strategy":"fixed"}'>Actions</button>
+                <div class="dropdown-menu dropdown-menu-end">
+                  <a asp-controller="Courses" asp-action="Edit" asp-route-id="@course.Id" class="dropdown-item">Edit</a>
+                  <form asp-controller="Courses" asp-action="Delete" method="post" onsubmit="return confirm('Are you sure you want to delete this course?');">
+                    <input type="hidden" name="id" value="@course.Id" />
+                    <button type="submit" class="dropdown-item text-danger">Delete</button>
+                  </form>
+                </div>
+              </div>
+            </td>
+          </tr>
+        }
+      }
+    </tbody>
+  </table>
+</div>
+<!--END TABLE-->
+<div class="card-footer">
+  <div class="row g-2 justify-content-center justify-content-sm-between">
+    <div class="col-auto d-flex align-items-center">
+      <p class="m-0 text-secondary">Showing <strong>@firstEntry to @lastEntry</strong> of <strong>@totalCount entries</strong></p>
+    </div>
+    <div class="col-auto">
+      <!-- BEGIN PAGINATION -->
+      <nav aria-label="Courses pagination">
+        <ul class="pagination m-0 ms-auto">
+          <li class="page-item">
+            <button type="button" class="page-link" value="@previousPage" disabled="@disablePrevious" aria-label="Previous page">
+              <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false" class="icon"><path d="M15 6l-6 6l6 6" /></svg>
+            </button>
+          </li>
+          @{
+            for (int pageNumber = 1; pageNumber <= totalPages; pageNumber++)
+            {
+              string pageClass = "page-item";
+
+              if (pageNumber == Model.Request.PageNumber)
+              {
+                pageClass += " active";
+              }
+
+              <li class="@pageClass">
+                <button type="button" class="page-link" value="@pageNumber">
+                  @pageNumber
+                </button>
+              </li>
+            }
+          }
+          <li class="page-item">
+            <button type="button" class="page-link" value="@nextPage" disabled="@disableNext" aria-label="Next page">
+              <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false" class="icon"><path d="M9 6l6 6l-6 6" /></svg>
+            </button>
+          </li>
+        </ul>
+      </nav>
+      <!-- END PAGINATION -->
+    </div>
+  </div>
+</div>

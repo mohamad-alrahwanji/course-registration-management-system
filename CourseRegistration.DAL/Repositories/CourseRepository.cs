@@ -1,5 +1,6 @@
-﻿using CourseRegistration.Entities;
-using CourseRegistration.DAL.DataProviders;
+﻿using CourseRegistration.DAL.DataProviders;
+using CourseRegistration.Entities;
+using Framework.Common.Pagination;
 using Framework.Common.Results;
 
 namespace CourseRegistration.DAL.Repositories
@@ -17,5 +18,9 @@ namespace CourseRegistration.DAL.Repositories
         public bool Edit(Course course) => CourseDataProvider.Edit(course);
 
         public List<Course> Search(string searchText) => CourseDataProvider.Search(searchText);
+
+        public PagedResult<Course> GetPaged(PagedRequest request) => CourseDataProvider.GetPaged(request);
+
+        public Course? GetById(int id) => CourseDataProvider.GetById(id);
     }
 }

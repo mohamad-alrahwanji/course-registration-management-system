@@ -2,6 +2,7 @@
 using CourseRegistration.Entities;
 using Framework.Common;
 using Framework.Common.Exceptions;
+using Framework.Common.Pagination;
 using Framework.Common.Results;
 
 namespace CourseRegistration.BL.Services
@@ -97,7 +98,7 @@ namespace CourseRegistration.BL.Services
             }
         }
 
-        public static List<Course> Search(string searchText) 
+        public static List<Course> Search(string searchText)
         {
             try
             {
@@ -114,6 +115,46 @@ namespace CourseRegistration.BL.Services
 
                 throw new BusinessException("An error occurred while searching for courses. Please contact the system administrator.", ex);
             }
-        } 
+        }
+
+        public static PagedResult<Course> GetPaged(PagedRequest request)
+        {
+            try
+            {
+                if (request.PageNumber < 1)
+                {
+                    request.PageNumber = 1;
+                }
+
+                if (request.PageSize < 1 || request.PageSize > 100)
+                {
+                    request.PageSize = 10;
+                }
+
+                request.SearchText = request.SearchText?.Trim() ?? string.Empty;
+
+                return _manager.GetPaged(request);
+            }
+            catch (Exception ex)
+            {
+                LoggingHelper.LogError(LoggingTypes.Exception, "Exception occurred while retrieving paginated courses. Please refer to exception details.", ex);
+
+                throw new BusinessException("An error occurred while retrieving paginated courses. Please contact the system administrator.", ex);
+            }
+        }
+
+        public static Course? GetById(int id)
+        {
+            try
+            {
+                return _manager.GetById(id);
+            }
+            catch (Exception ex)
+            {
+                LoggingHelper.LogError(LoggingTypes.Exception, "Exception occurred while retrieving the course. Please refer to exception details.", ex);
+
+                throw new BusinessException("An error occurred while retrieving the course. Please contact the system administrator.", ex);
+            }
+        }
     }
 }

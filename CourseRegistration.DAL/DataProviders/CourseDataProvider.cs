@@ -1,8 +1,9 @@
 ﻿using CourseRegistration.Entities;
 using Framework.Common;
 using Framework.Common.Exceptions;
-using Microsoft.Data.SqlClient;
+using Framework.Common.Pagination;
 using Framework.Common.Results;
+using Microsoft.Data.SqlClient;
 using System.Data;
 
 namespace CourseRegistration.DAL.DataProviders
@@ -177,6 +178,113 @@ namespace CourseRegistration.DAL.DataProviders
             catch (Exception ex)
             {
                 throw new DataProviderException("SQL error occurred while searching for courses. Please refer to exception details.", ex);
+            }
+        }
+
+        internal static PagedResult<Course> GetPaged(PagedRequest request)
+        {
+            try
+            {
+                PagedResult<Course> result = new();
+
+                string sortColumn = request.ColumnToSort switch
+                {
+                    "Id" => "Id",
+                    "CourseCode" => "CourseCode",
+                    "CourseName" => "CourseName",
+                    "CreditHours" => "CreditHours",
+                    "Description" => "Description",
+                    "IsActive" => "IsActive",
+                    _ => "Id"
+                };
+
+                string sortDirection = request.SortDescending ? "Desc" : "Asc";
+
+                int offset = (request.PageNumber - 1) * request.PageSize;
+
+                using SqlConnection connection = new(SQLServerHelper.DbConnectionString);
+                connection.Open();
+
+                string orderBy = $"{sortColumn} {sortDirection}";
+
+                if (sortColumn != "Id")
+                {
+                    orderBy += ", Id ASC";
+                }
+
+                using SqlCommand command = new("Select Count(*) From Courses Where CourseName Like @Search Or CourseCode Like @Search; " +
+                    "Select Id, CourseCode, CourseName, CreditHours, Description, IsActive From Courses Where CourseName Like @Search Or CourseCode Like @Search " +
+                    $"Order By {orderBy} Offset @Offset Rows Fetch Next @PageSize Rows Only;", connection);
+
+                command.Parameters.AddWithValue("@Search", $"%{request.SearchText}%");
+                command.Parameters.AddWithValue("@Offset", offset);
+                command.Parameters.AddWithValue("@PageSize", request.PageSize);
+
+                using SqlDataReader reader = command.ExecuteReader();
+
+                if (reader.Read())
+                {
+                    result.TotalCount = reader.GetInt32(0);
+                }
+
+                reader.NextResult();
+
+                while (reader.Read())
+                {
+                    Course course = new Course
+                    {
+                        Id = (int)reader["Id"],
+                        CourseCode = (string)reader["CourseCode"],
+                        CourseName = (string)reader["CourseName"],
+                        CreditHours = (int)reader["CreditHours"],
+                        Description = reader["Description"] == DBNull.Value ? null : (string)reader["Description"],
+                        IsActive = (bool)reader["IsActive"]
+                    };
+
+                    result.Items.Add(course);
+                }
+
+                return result;
+            }
+            catch (Exception ex)
+            {
+                throw new DataProviderException("SQL error occurred while retrieving paginated courses. Please refer to exception details.", ex);
+            }
+        }
+
+        internal static Course? GetById(int id)
+        {
+            try
+            {
+                using SqlConnection connection = new(SQLServerHelper.DbConnectionString);
+                connection.Open();
+
+                using SqlCommand command = new("Select Id, CourseCode, CourseName, CreditHours, Description, IsActive From Courses Where Id = @Id", connection);
+
+                command.Parameters.AddWithValue("@Id", id);
+
+                using SqlDataReader reader = command.ExecuteReader();
+
+                if (reader.Read())
+                {
+                    Course course = new Course
+                    {
+                        Id = (int)reader["Id"],
+                        CourseCode = (string)reader["CourseCode"],
+                        CourseName = (string)reader["CourseName"],
+                        CreditHours = (int)reader["CreditHours"],
+                        Description = reader["Description"] == DBNull.Value ? null : (string)reader["Description"],
+                        IsActive = (bool)reader["IsActive"]
+                    };
+
+                    return course;
+                }
+
+                return null;
+            }
+            catch (Exception ex)
+            {
+                throw new DataProviderException("SQL error occurred while retrieving the course. Please refer to exception details.", ex);
             }
         }
     }
