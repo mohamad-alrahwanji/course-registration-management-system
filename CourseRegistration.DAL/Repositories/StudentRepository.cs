@@ -1,6 +1,7 @@
 ﻿using CourseRegistration.Entities;
 using CourseRegistration.DAL.DataProviders;
 using Framework.Common.Results;
+using Framework.Common.Pagination;
 
 namespace CourseRegistration.DAL.Repositories
 {
@@ -21,5 +22,9 @@ namespace CourseRegistration.DAL.Repositories
         public Student GetByUserId(int userId) => StudentDataProvider.GetByUserId(userId);
 
         public bool UpdateStudentProfile(Student student, string? passwordHash) => StudentDataProvider.UpdateStudentProfile(student, passwordHash);
+
+        public PagedResult<Student> GetPaged(PagedRequest request) => StudentDataProvider.GetPaged(request);
+
+        public Student? GetById(int id) => StudentDataProvider.GetById(id);
     }
 }

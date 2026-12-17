@@ -1,8 +1,9 @@
 ﻿using CourseRegistration.Entities;
 using Framework.Common;
 using Framework.Common.Exceptions;
-using Microsoft.Data.SqlClient;
+using Framework.Common.Pagination;
 using Framework.Common.Results;
+using Microsoft.Data.SqlClient;
 using System.Data;
 
 namespace CourseRegistration.DAL.DataProviders
@@ -401,6 +402,125 @@ namespace CourseRegistration.DAL.DataProviders
             catch (Exception ex)
             {
                 throw new DataProviderException("SQL error occurred while updating the student profile. Please refer to exception details.", ex);
+            }
+        }
+
+        internal static PagedResult<Student> GetPaged(PagedRequest request)
+        {
+            try
+            {
+                PagedResult<Student> result = new();
+
+                string sortColumn = request.ColumnToSort switch
+                {
+                    "Id" => "Students.Id",
+                    "StudentNumber" => "Students.StudentNumber",
+                    "FullName" => "Users.FullName",
+                    "Username" => "Users.Username",
+                    "Email" => "Students.Email",
+                    "Phone" => "Students.Phone",
+                    "IsActive" => "Users.IsActive",
+                    _ => "Students.Id"
+                };
+
+                string sortDirection = request.SortDescending ? "Desc" : "Asc";
+
+                int offset = (request.PageNumber - 1) * request.PageSize;
+
+                using SqlConnection connection = new(SQLServerHelper.DbConnectionString);
+                connection.Open();
+
+                string orderBy = $"{sortColumn} {sortDirection}";
+
+                if (sortColumn != "Students.Id")
+                {
+                    orderBy += ", Students.Id ASC";
+                }
+
+                using SqlCommand command = new("Select Count(*) From Students Inner Join Users On Students.UserId = Users.Id " +
+                    "Where Students.StudentNumber Like @Search Or Users.FullName Like @Search Or Students.Email Like @Search " +
+                    "Or Students.Phone Like @Search Or Users.Username Like @Search; " +
+                    "Select Students.Id, Students.UserId, Students.StudentNumber, Users.FullName, Users.Username, Students.Email, Students.Phone, " +
+                    "Users.IsActive From Students Inner Join Users On Students.UserId = Users.Id " +
+                    "Where Students.StudentNumber Like @Search Or Users.FullName Like @Search Or Students.Email Like @Search " +
+                    "Or Students.Phone Like @Search Or Users.Username Like @Search " +
+                    $"Order By {orderBy} Offset @Offset Rows Fetch Next @PageSize Rows Only;", connection);
+
+                command.Parameters.AddWithValue("@Search", $"%{request.SearchText}%");
+                command.Parameters.AddWithValue("@Offset", offset);
+                command.Parameters.AddWithValue("@PageSize", request.PageSize);
+
+                using SqlDataReader reader = command.ExecuteReader();
+
+                if (reader.Read())
+                {
+                    result.TotalCount = reader.GetInt32(0);
+                }
+
+                reader.NextResult();
+
+                while (reader.Read())
+                {
+                    Student student = new Student
+                    {
+                        Id = (int)reader["Id"],
+                        UserId = (int)reader["UserId"],
+                        StudentNumber = (string)reader["StudentNumber"],
+                        FullName = (string)reader["FullName"],
+                        Email = (string)reader["Email"],
+                        Phone = (string)reader["Phone"],
+                        IsActive = (bool)reader["IsActive"],
+                        Username = (string)reader["Username"]
+                    };
+
+                    result.Items.Add(student);
+                }
+
+                return result;
+            }
+            catch (Exception ex)
+            {
+                throw new DataProviderException("SQL error occurred while retrieving paginated students. Please refer to exception details.", ex);
+            }
+        }
+
+        internal static Student? GetById(int id)
+        {
+            try
+            {
+                using SqlConnection connection = new(SQLServerHelper.DbConnectionString);
+                connection.Open();
+
+                using SqlCommand command = new("Select Students.Id, Students.UserId, Students.StudentNumber, Users.FullName, Users.Username, " +
+                    "Students.Email, Students.Phone, Users.IsActive From Students Inner Join Users On Students.UserId = Users.Id " +
+                    "Where Students.Id = @Id", connection);
+
+                command.Parameters.AddWithValue("@Id", id);
+
+                using SqlDataReader reader = command.ExecuteReader();
+
+                if (reader.Read())
+                {
+                    Student student = new Student
+                    {
+                        Id = (int)reader["Id"],
+                        UserId = (int)reader["UserId"],
+                        StudentNumber = (string)reader["StudentNumber"],
+                        FullName = (string)reader["FullName"],
+                        Email = (string)reader["Email"],
+                        Phone = (string)reader["Phone"],
+                        IsActive = (bool)reader["IsActive"],
+                        Username = (string)reader["Username"]
+                    };
+
+                    return student;
+                }
+
+                return null;
+            }
+            catch (Exception ex)
+            {
+                throw new DataProviderException("SQL error occurred while retrieving the student. Please refer to exception details.", ex);
             }
         }
     }

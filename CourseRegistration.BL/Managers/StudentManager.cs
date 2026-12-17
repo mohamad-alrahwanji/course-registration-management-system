@@ -1,5 +1,6 @@
 ﻿using CourseRegistration.DAL.Repositories;
 using CourseRegistration.Entities;
+using Framework.Common.Pagination;
 using Framework.Common.Results;
 
 namespace CourseRegistration.BL.Managers
@@ -27,5 +28,9 @@ namespace CourseRegistration.BL.Managers
         internal Student GetByUserId(int userId) => _studentRepository.GetByUserId(userId);
 
         internal bool UpdateStudentProfile(Student student, string? passwordHash) => _studentRepository.UpdateStudentProfile(student, passwordHash);
+
+        internal PagedResult<Student> GetPaged(PagedRequest request) => _studentRepository.GetPaged(request);
+
+        internal Student? GetById(int id) => _studentRepository.GetById(id);
     }
 }
