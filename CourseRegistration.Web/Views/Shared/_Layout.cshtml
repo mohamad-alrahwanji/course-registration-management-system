@@ -25,11 +25,11 @@
         right: 0;
         z-index: 2;
         background-color: var(--tblr-bg-surface);
-        border-left: 1px solid var(--tblr-border-color);
+        width: 1%;
     }
 
     .table .sticky-actions:focus-within {
-        z-index: 3;
+        z-index: 4;
     }
   </style>
 </head>
@@ -206,6 +206,8 @@
     <!-- BEGIN GLOBAL MANDATORY SCRIPTS -->
     <script src="~/tabler/dist/js/tabler.min.js" defer></script>
     <!-- END GLOBAL MANDATORY SCRIPTS -->
+
+    <script src="~/js/site.js" asp-append-version="true"></script>
 
   </body>
 </html>
