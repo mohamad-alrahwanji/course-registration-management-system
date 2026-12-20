@@ -1,5 +1,6 @@
 ﻿using CourseRegistration.DAL.Repositories;
 using CourseRegistration.Entities;
+using Framework.Common.Pagination;
 using Framework.Common.Results;
 
 namespace CourseRegistration.BL.Managers
@@ -28,6 +29,10 @@ namespace CourseRegistration.BL.Managers
         internal List<User> Search(string searchText) => _userRepository.Search(searchText);
 
         internal User? GetByUsername(string username) => _userRepository.GetByUsername(username);
+
+        internal PagedResult<User> GetPaged(PagedRequest request) => _userRepository.GetPaged(request);
+
+        internal User? GetById(int id) => _userRepository.GetById(id);
 
     }
 }

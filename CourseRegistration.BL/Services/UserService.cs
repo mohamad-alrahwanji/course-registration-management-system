@@ -2,6 +2,7 @@
 using CourseRegistration.Entities;
 using Framework.Common;
 using Framework.Common.Exceptions;
+using Framework.Common.Pagination;
 using Framework.Common.Results;
 using Microsoft.AspNetCore.Identity;
 
@@ -188,6 +189,43 @@ namespace CourseRegistration.BL.Services
                 LoggingHelper.LogError(LoggingTypes.Exception, "Exception occurred while logging in. Please refer to exception details.", ex);
 
                 throw new BusinessException("An error occurred while logging in. Please contact the system admin.", ex);
+            }
+        }
+
+        public static PagedResult<User> GetPaged(PagedRequest request)
+        {
+            try
+            {
+                if (request.PageNumber < 1)
+                {
+                    request.PageNumber = 1;
+                }
+
+                request.PageSize = Math.Clamp(request.PageSize, 1, 100);
+
+                request.SearchText = request.SearchText?.Trim() ?? string.Empty;
+
+                return _manager.GetPaged(request);
+            }
+            catch (Exception ex)
+            {
+                LoggingHelper.LogError(LoggingTypes.Exception, "Exception occurred while retrieving paginated users. Please refer to exception details.", ex);
+
+                throw new BusinessException("An error occurred while retrieving paginated users. Please contact the system administrator.", ex);
+            }
+        }
+
+        public static User? GetById(int id)
+        {
+            try
+            {
+                return _manager.GetById(id);
+            }
+            catch (Exception ex)
+            {
+                LoggingHelper.LogError(LoggingTypes.Exception, "Exception occurred while retrieving the user. Please refer to exception details.", ex);
+
+                throw new BusinessException("An error occurred while retrieving the user. Please contact the system administrator.", ex);
             }
         }
     }

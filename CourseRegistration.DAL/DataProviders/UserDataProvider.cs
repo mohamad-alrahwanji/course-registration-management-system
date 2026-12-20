@@ -1,8 +1,9 @@
 ﻿using CourseRegistration.Entities;
 using Framework.Common;
 using Framework.Common.Exceptions;
-using Microsoft.Data.SqlClient;
+using Framework.Common.Pagination;
 using Framework.Common.Results;
+using Microsoft.Data.SqlClient;
 using System.Data;
 
 namespace CourseRegistration.DAL.DataProviders
@@ -248,6 +249,107 @@ namespace CourseRegistration.DAL.DataProviders
             catch (Exception ex)
             {
                 throw new DataProviderException("SQL error occurred while retrieving the user by username. Please refer to exception details.", ex);
+            }
+        }
+
+        internal static PagedResult<User> GetPaged(PagedRequest request)
+        {
+            try
+            {
+                PagedResult<User> result = new PagedResult<User>();
+
+                string sortColumn = request.ColumnToSort switch
+                {
+                    "Id" => "Id",
+                    "Username" => "Username",
+                    "FullName" => "FullName",
+                    "Role" => "Role",
+                    "IsActive" => "IsActive",
+                    _ => "Id"
+                };
+
+                string sortDirection = request.SortDescending ? "Desc" : "Asc";
+
+                int offset = (request.PageNumber - 1) * request.PageSize;
+
+                using SqlConnection connection = new(SQLServerHelper.DbConnectionString);
+                connection.Open();
+
+                string orderBy = $"{sortColumn} {sortDirection}";
+
+                if(sortColumn != "Id")
+                {
+                    orderBy += ", Id Asc";
+                }
+
+                using SqlCommand command = new("Select Count(*) from Users Where Username Like @Search Or FullName Like @Search; " +
+                    $"Select Id, Username, FullName, Role, IsActive From Users Where Username Like @Search Or FullName Like @Search Order By {orderBy} " +
+                    $"Offset @Offset Rows Fetch Next @PageSize Rows Only", connection);
+
+                command.Parameters.AddWithValue("@Search", $"%{request.SearchText}%");
+                command.Parameters.AddWithValue("@Offset", offset);
+                command.Parameters.AddWithValue("@PageSize", request.PageSize);
+
+                using SqlDataReader reader = command.ExecuteReader();
+
+                if (reader.Read())
+                {
+                    result.TotalCount = reader.GetInt32(0);
+                }
+
+                reader.NextResult();
+
+                while(reader.Read())
+                {
+                    User user = new User
+                    {
+                        Id = (int)reader["Id"],
+                        Username = (string)reader["Username"],
+                        FullName = (string)reader["FullName"],
+                        Role = (string)reader["Role"],
+                        IsActive = (bool)reader["IsActive"]
+                    };
+                    result.Items.Add(user);
+                }
+                return result;
+            }
+            catch (Exception ex)
+            {
+                throw new DataProviderException("SQL error occurred while retrieving paginated Users. Please refer to exception details.", ex);
+            }
+        }
+
+        internal static User? GetById(int id)
+        {
+            try
+            {
+                using SqlConnection connection = new(SQLServerHelper.DbConnectionString);
+                connection.Open();
+
+                using SqlCommand command = new("Select Id, Username, FullName, Role, IsActive From Users Where Id = @Id", connection);
+
+                command.Parameters.AddWithValue("@Id", id);
+
+                using SqlDataReader reader = command.ExecuteReader();
+
+                if (reader.Read())
+                {
+                    User user = new User
+                    {
+                        Id = (int)reader["Id"],
+                        Username = (string)reader["Username"],
+                        FullName = (string)reader["FullName"],
+                        Role = (string)reader["Role"],
+                        IsActive = (bool)reader["IsActive"]
+                    };
+
+                    return user;
+                }
+                return null;
+            }
+            catch (Exception ex)
+            {
+                throw new DataProviderException("SQL error occurred while retrieving the user. Please refer to exception details.", ex);
             }
         }
     }

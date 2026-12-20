@@ -1,0 +1,51 @@
+﻿@model UserListViewModel
+
+<div class="page-body">
+  <div class="container-xl">
+    <div class="row row-cards">
+      <div class="col-12">
+        @{
+          if (TempData["Error"] != null)
+          {
+            <div class="alert alert-danger" role="alert">
+              @TempData["Error"]
+            </div>
+          }
+        }
+        <div class="card">
+          <div class="card-header">
+            <h2 class="card-title">Users</h2>
+            <div class="ms-auto d-flex gap-2">
+              <a asp-controller="Users" asp-action="Add" class="btn btn-primary btn-sm">Add Admin</a>
+              <a asp-controller="Students" asp-action="Add" class="btn btn-primary btn-sm">Add Student</a>
+            </div>
+          </div>
+
+          <div class="card-body border-bottom py-2">
+            <div class="d-flex align-items-center">
+              <div class="text-secondary">
+                Show
+                <div class="mx-2 d-inline-block">
+                  <input id="pageSize" type="number" min="1" max="100" class="form-control form-control-sm" value="@Model.Request.PageSize" size="3" />
+                </div>
+                entries
+              </div>
+              <div class="ms-auto text-secondary">
+                Search:
+                <div class="ms-2 d-inline-block">
+                  <input id="searchText" type="text" class="form-control form-control-sm" value="@Model.Request.SearchText" />
+                </div>
+              </div>
+            </div>
+          </div>
+          
+          <div id="userTable">
+            <partial name="_UserTable" model="Model" />
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script src="~/js/users.js" asp-append-version="true"></script>
