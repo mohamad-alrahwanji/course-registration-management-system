@@ -209,7 +209,7 @@ namespace CourseRegistration.DAL.DataProviders
 
                 if (sortColumn != "Id")
                 {
-                    orderBy += ", Id ASC";
+                    orderBy += ", Id Asc";
                 }
 
                 using SqlCommand command = new("Select Count(*) From Courses Where CourseName Like @Search Or CourseCode Like @Search; " +

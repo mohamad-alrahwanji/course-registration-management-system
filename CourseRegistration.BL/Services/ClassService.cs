@@ -181,10 +181,7 @@ namespace CourseRegistration.BL.Services
                     request.PageNumber = 1;
                 }
 
-                if (request.PageSize < 1 || request.PageSize > 100)
-                {
-                    request.PageSize = 10;
-                }
+                request.PageSize = Math.Clamp(request.PageSize, 1, 100);
 
                 request.SearchText = request.SearchText?.Trim() ?? string.Empty;
 

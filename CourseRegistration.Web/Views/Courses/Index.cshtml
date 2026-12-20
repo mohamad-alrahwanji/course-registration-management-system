@@ -4,6 +4,14 @@
   <div class="container-xl">
     <div class="row row-cards">
       <div class="col-12">
+          @{
+          if (TempData["Error"] != null)
+          {
+            <div class="alert alert-danger" role="alert">
+              @TempData["Error"]
+            </div>
+          }
+        }
         <div class="card">
           <div class="card-header">
             <h2 class="card-title">Courses</h2>
@@ -28,15 +36,6 @@
               </div>
             </div>
           </div>
-          @{
-            if (TempData["Error"] != null)
-            {
-              <div class="card-body border-bottom py-2 text-danger">
-                @TempData["Error"]
-              </div>
-            }
-          }
-
           <div id="courseTable">
             <partial name="_CourseTable" model="Model" />
           </div>
