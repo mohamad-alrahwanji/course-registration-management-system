@@ -45,53 +45,8 @@
   </div>
 </div>
 
+<script src="~/js/management.js" asp-append-version="true"></script>
+
 <script>
-  var columnToSort = "Id";
-  var sortDescending = false;
-
-  async function loadClasses(pageNumber) {
-      var searchText = document.getElementById("searchText").value;
-      var pageSize = document.getElementById("pageSize").value;
-
-      var response = await fetch("/Classes/Search?SearchText=" + encodeURIComponent(searchText) +
-          "&PageNumber=" + pageNumber +
-          "&PageSize=" + encodeURIComponent(pageSize) +
-          "&ColumnToSort=" + encodeURIComponent(columnToSort) +
-          "&SortDescending=" + sortDescending);
-
-      if (response.ok) {
-          document.getElementById("classTable").innerHTML = await response.text();
-      }
-  }
-
-  document.getElementById("searchText").addEventListener("input", function() {
-      loadClasses(1);
-  });
-
-  document.getElementById("pageSize").addEventListener("change", function() {
-      loadClasses(1);
-  });
-
-  document.getElementById("classTable").addEventListener("click", function(event) {
-      var pageButton = event.target.closest("button.page-link");
-
-      if (pageButton != null) {
-          loadClasses(pageButton.value);
-      }
-
-      var sortButton = event.target.closest("button.table-sort");
-
-      if (sortButton != null) {
-          if (columnToSort == sortButton.value) {
-              sortDescending = !sortDescending;
-          }
-          else {
-              columnToSort = sortButton.value;
-              sortDescending = false;
-          }
-
-          loadClasses(1);
-      }
-  });
-
+  initializeManagement("/Classes/Search", "classTable");
 </script>

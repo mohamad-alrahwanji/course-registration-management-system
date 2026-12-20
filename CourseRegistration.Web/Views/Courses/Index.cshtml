@@ -45,53 +45,8 @@
   </div>
 </div>
 
+<script src="~/js/management.js" asp-append-version="true"></script>
+
 <script>
-  var columnToSort = "Id";
-  var sortDescending = false;
-
-  async function loadCourses(pageNumber) {
-      var searchText = document.getElementById("searchText").value;
-      var pageSize = document.getElementById("pageSize").value;
-
-      var response = await fetch("/Courses/Search?SearchText=" + encodeURIComponent(searchText) +
-          "&PageNumber=" + pageNumber +
-          "&PageSize=" + encodeURIComponent(pageSize) +
-          "&ColumnToSort=" + encodeURIComponent(columnToSort) +
-          "&SortDescending=" + sortDescending);
-
-      if (response.ok) {
-          document.getElementById("courseTable").innerHTML = await response.text();
-      }
-  }
-
-  document.getElementById("searchText").addEventListener("input", function() {
-      loadCourses(1);
-  });
-
-  document.getElementById("pageSize").addEventListener("change", function() {
-      loadCourses(1);
-  });
-
-  document.getElementById("courseTable").addEventListener("click", function(event) {
-      var pageButton = event.target.closest("button.page-link");
-
-      if (pageButton != null) {
-          loadCourses(pageButton.value);
-      }
-
-      var sortButton = event.target.closest("button.table-sort");
-
-      if (sortButton != null) {
-          if (columnToSort == sortButton.value) {
-              sortDescending = !sortDescending;
-          }
-          else {
-              columnToSort = sortButton.value;
-              sortDescending = false;
-          }
-
-          loadCourses(1);
-      }
-  });
-
+  initializeManagement("/Courses/Search", "courseTable");
 </script>

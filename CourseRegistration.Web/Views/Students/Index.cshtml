@@ -45,53 +45,8 @@
   </div>
 </div>
 
+<script src="~/js/management.js" asp-append-version="true"></script>
+
 <script>
-  var columnToSort = "Id";
-  var sortDescending = false;
-
-  async function loadStudents(pageNumber) {
-      var searchText = document.getElementById("searchText").value;
-      var pageSize = document.getElementById("pageSize").value;
-
-      var response = await fetch("/Students/Search?SearchText=" + encodeURIComponent(searchText) +
-          "&PageNumber=" + pageNumber +
-          "&PageSize=" + encodeURIComponent(pageSize) +
-          "&ColumnToSort=" + encodeURIComponent(columnToSort) +
-          "&SortDescending=" + sortDescending);
-
-      if (response.ok) {
-          document.getElementById("studentTable").innerHTML = await response.text();
-      }
-  }
-
-  document.getElementById("searchText").addEventListener("input", function() {
-      loadStudents(1);
-  });
-
-  document.getElementById("pageSize").addEventListener("change", function() {
-      loadStudents(1);
-  });
-
-  document.getElementById("studentTable").addEventListener("click", function(event) {
-      var pageButton = event.target.closest("button.page-link");
-
-      if (pageButton != null) {
-          loadStudents(pageButton.value);
-      }
-
-      var sortButton = event.target.closest("button.table-sort");
-
-      if (sortButton != null) {
-          if (columnToSort == sortButton.value) {
-              sortDescending = !sortDescending;
-          }
-          else {
-              columnToSort = sortButton.value;
-              sortDescending = false;
-          }
-
-          loadStudents(1);
-      }
-  });
-
+  initializeManagement("/Students/Search", "studentsTable");
 </script>
