@@ -1,0 +1,78 @@
+﻿@model RegistrationReportViewModel
+
+<div class="card">
+  <div class="card-header">
+    <h2 class="card-title">Registration Reports</h2>
+  </div>
+  <div class="card-body">
+    <form method="get" asp-action="Index">
+      <div class="row g-3">
+        <div class="col-12 col-md-4">
+          <label class="form-label">Course</label>
+          <select id="selectedCourseId" name="selectedCourseId" class="form-select">
+            <option value="" selected="@(!Model.SelectedCourseId.HasValue)">All Courses</option>
+            @{
+              foreach (var course in Model.Courses)
+              {
+                <option value="@course.Id" selected="@(course.Id == Model.SelectedCourseId)">@course.CourseName</option>
+              }
+            }
+          </select>
+        </div>
+        <div class="col-12 col-md-4">
+          <label class="form-label">Class</label>
+          <select id="selectedClassName" name="selectedClassName" class="form-select" disabled="@(!Model.SelectedCourseId.HasValue)">
+            <option value="" selected="@(String.IsNullOrWhiteSpace(Model.SelectedClassName))">All Classes</option>
+            @{
+              foreach (var className in Model.ClassNames)
+              {
+                <option value="@className" selected="@(className == Model.SelectedClassName)">@className</option>
+              }
+            }
+          </select>
+        </div>
+      </div>
+    </form>
+  </div>
+  <div class="table-responsive" tabindex="0">
+    <table class="table card-table table-vcenter text-nowrap datatable">
+      <thead>
+        <tr>
+          <th><button type="button" class="table-sort" value="CourseCode">Course Code</button></th>
+          <th><button type="button" class="table-sort" value="CourseName">Course Name</button></th>
+          <th><button type="button" class="table-sort" value="ClassName">Class Name</button></th>
+          <th><button type="button" class="table-sort" value="Instructor">Instructor</button></th>
+          <th><button type="button" class="table-sort" value="Capacity">Capacity</button></th>
+          <th><button type="button" class="table-sort" value="RegisteredCount">Registered</button></th>
+          <th><button type="button" class="table-sort" value="StartDate">Start Date</button></th>
+          <th><button type="button" class="table-sort" value="EndDate">End Date</button></th>
+          <th><button type="button" class="table-sort" value="Schedule">Schedule</button></th>
+          <th class="sticky-actions"><span class="visually-hidden">View</span></th>
+        </tr>
+      </thead>
+      <tbody>
+        @{
+          foreach (var courseClass in Model.Classes)
+          {
+            <tr>
+              <td>@courseClass.CourseCode</td>
+              <td>@courseClass.CourseName</td>
+              <td>@courseClass.ClassName</td>
+              <td>@courseClass.Instructor</td>
+              <td>@courseClass.Capacity</td>
+              <td>@courseClass.RegisteredCount</td>
+              <td>@courseClass.StartDate.ToString("dd/MM/yyyy")</td>
+              <td>@courseClass.EndDate.ToString("dd/MM/yyyy")</td>
+              <td>@courseClass.Schedule</td>
+              <td class="text-end sticky-actions">
+                <button class="btn btn-icon btn-ghost-secondary report-view-btn" data-class-id="@courseClass.Id" title="View Registrations" aria-label="View Registrations" type="button">
+                  <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="icon icon-tabler icons-tabler-outline icon-tabler-eye"><path stroke="none" d="M0 0h24v24H0z" fill="none" /><path d="M10 12a2 2 0 1 0 4 0a2 2 0 0 0 -4 0" /><path d="M21 12c-2.4 4 -5.4 6 -9 6c-3.6 0 -6.6 -2 -9 -6c2.4 -4 5.4 -6 9 -6c3.6 0 6.6 2 9 6" /></svg>
+                </button>
+              </td>
+            </tr>
+          }
+        }
+      </tbody>
+    </table>
+  </div>
+</div>
