@@ -1,0 +1,63 @@
+﻿@model BrowseClassesViewModel
+
+@{
+  ViewData["Title"] = "Browse Classes";
+}
+
+<div class="page-body">
+  <div class="container-xl">
+    <div class="row row-cards">
+      @{
+        if (TempData["Error"] != null)
+        {
+          <div class="alert alert-danger" role="alert">
+            @TempData["Error"]
+          </div>
+        }
+      }
+      <div class="col-12">
+        <div class="card">
+          <div class="card-header">
+            <h2 class="card-title">My Registered Classes</h2>
+          </div>
+          <div id="activeRegistrationsTable">
+            <partial name="_ActiveRegistrationsTable" model="Model" />
+          </div>
+        </div>
+      </div>
+      <div class="col-12">
+        <div class="card">
+          <div class="card-header">
+            <h2 class="card-title">Available Classes</h2>
+          </div>
+          <div class="card-body border-bottom py-2">
+            <div class="d-flex align-items-center">
+              <div class="text-secondary">
+                Show
+                <div class="mx-2 d-inline-block">
+                  <input id="pageSize" type="text" class="form-control form-control-sm" value="" size="3" />
+                </div>
+                entries
+              </div>
+              <div class="ms-auto text-secondary">
+                Search:
+                <div class="ms-2 d-inline-block">
+                  <input id="searchText" type="text" class="form-control form-control-sm" value="" />
+                </div>
+              </div>
+            </div>
+          </div>
+          <div id="browseClassesTable">
+            <partial name="_BrowseClassesTable" model="Model" />
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script src="~/js/management.js" asp-append-version="true"></script>
+
+<script>
+  initializeManagement("/BrowseClasses/Search", "browseClassesTable");
+</script>

@@ -1,0 +1,53 @@
+﻿@model BrowseClassesViewModel
+
+<!--BEGIN TABLE-->
+<div class="table-responsive" tabindex="0">
+  <table class="table table-selectable card-table table-vcenter text-nowrap datatable">
+    <thead>
+      <tr>
+        <th>Course Code</th>
+        <th>Course Name</th>
+        <th>Class Name</th>
+        <th>Instructor</th>
+        <th>Enrollment</th>
+        <th>Schedule</th>
+        <th class="sticky-actions"><span class="visually-hidden">Actions</span></th>
+      </tr>
+    </thead>
+
+    <tbody>
+      @{
+        @if (!Model.AvailableClasses.Any())
+        {
+          <tr>
+            <td colspan="7" class="text-center text-secondary py-4">
+              No available classes found.
+            </td>
+          </tr>
+        }
+        else
+        {
+          foreach (var courseClass in Model.AvailableClasses)
+          {
+            <tr>
+              <td>@courseClass.CourseCode</td>
+              <td>@courseClass.CourseName</td>
+              <td>@courseClass.ClassName</td>
+              <td>@courseClass.Instructor</td>
+              <td>@courseClass.RegisteredCount / @courseClass.Capacity</td>
+              <td>@courseClass.Schedule</td>
+              <td class="text-end sticky-actions">
+                <form asp-action="Register" method="post">
+                  <input type="hidden" name="classId" value="@courseClass.Id" />
+                  <button type="submit" class="btn align-text-top" disabled="@(courseClass.RegisteredCount >= courseClass.Capacity)">
+                    Register
+                  </button>
+                </form>
+              </td>
+            </tr>
+          }
+        }
+      }
+    </tbody>
+  </table>
+</div>

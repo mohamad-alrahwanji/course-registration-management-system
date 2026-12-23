@@ -68,8 +68,8 @@ namespace CourseRegistration.DAL.DataProviders
                 using SqlConnection connection = new(SQLServerHelper.DbConnectionString);
                 connection.Open();
 
-                using SqlCommand command = new("Select Registrations.Id, Registrations.StudentId, Registrations.ClassId, Registrations.RegistrationDate, " +
-                    "Registrations.Status, Courses.CourseCode, Courses.CourseName, Classes.ClassName, Classes.Schedule From Registrations Inner Join Classes On " +
+                using SqlCommand command = new("Select Registrations.Id, Registrations.StudentId, Registrations.ClassId, Registrations.RegistrationDate, Registrations.Status, " +
+                    "Courses.CourseCode, Courses.CourseName, Classes.ClassName, Classes.Instructor, Classes.Schedule From Registrations Inner Join Classes On " +
                     "Registrations.ClassId = Classes.Id Inner Join Courses On Classes.CourseId = Courses.Id Where Registrations.StudentId = @StudentId",
                     connection);
 
@@ -89,6 +89,7 @@ namespace CourseRegistration.DAL.DataProviders
                         CourseCode = (string)reader["CourseCode"],
                         CourseName = (string)reader["CourseName"],
                         ClassName = (string)reader["ClassName"],
+                        Instructor = (string)reader["Instructor"],
                         Schedule = (string)reader["Schedule"]
                     };
 
@@ -131,8 +132,8 @@ namespace CourseRegistration.DAL.DataProviders
                 using SqlConnection connection = new(SQLServerHelper.DbConnectionString);
                 connection.Open();
 
-                using SqlCommand command = new("Select Registrations.Id, Registrations.StudentId, Registrations.ClassId, Registrations.RegistrationDate, Classes.Schedule,  " +
-                    "Registrations.Status, Courses.CourseCode, Courses.CourseName, Classes.ClassName, Classes.Schedule From Registrations Inner Join Classes On " +
+                using SqlCommand command = new("Select Registrations.Id, Registrations.StudentId, Registrations.ClassId, Registrations.RegistrationDate, Registrations.Status, " +
+                    "Classes.Schedule, Courses.CourseCode, Courses.CourseName, Classes.ClassName, Classes.Instructor, Classes.Schedule From Registrations Inner Join Classes On " +
                     "Registrations.ClassId = Classes.Id Inner Join Courses On Classes.CourseId = Courses.Id Where Registrations.StudentId = @StudentId " +
                     "And Registrations.Status = 'Active'", connection);
 
@@ -152,6 +153,7 @@ namespace CourseRegistration.DAL.DataProviders
                         CourseCode = (string)reader["CourseCode"],
                         CourseName = (string)reader["CourseName"],
                         ClassName = (string)reader["ClassName"],
+                        Instructor = (string)reader["Instructor"],
                         Schedule = (string)reader["Schedule"]
                     };
 
