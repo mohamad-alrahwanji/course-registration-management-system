@@ -1,23 +1,62 @@
 ﻿@model BrowseClassesViewModel
 
+@{
+
+  string selectedColumn = Model.Request.ColumnToSort;
+
+  if (string.IsNullOrEmpty(selectedColumn))
+  {
+    selectedColumn = "Id";
+  }
+
+  string GetSortClass(string column)
+  {
+    if (column == selectedColumn)
+    {
+      if (Model.Request.SortDescending)
+      {
+        return "table-sort desc";
+      }
+
+      return "table-sort asc";
+    }
+
+    return "table-sort";
+  }
+
+  int totalCount = Model.Result.TotalCount;
+
+  int firstEntry = Model.Result.Items.Count == 0 ? 0 : (Model.Request.PageNumber - 1) * Model.Request.PageSize + 1;
+
+  int lastEntry = Model.Result.Items.Count == 0 ? 0 : firstEntry + Model.Result.Items.Count - 1;
+
+  int totalPages = (int)Math.Ceiling((decimal)totalCount / Model.Request.PageSize);
+
+  int previousPage = Model.Request.PageNumber - 1;
+  int nextPage = Model.Request.PageNumber + 1;
+
+  bool disablePrevious = Model.Request.PageNumber <= 1;
+  bool disableNext = Model.Request.PageNumber >= totalPages;
+}
+
 <!--BEGIN TABLE-->
 <div class="table-responsive" tabindex="0">
   <table class="table table-selectable card-table table-vcenter text-nowrap datatable">
     <thead>
       <tr>
-        <th>Course Code</th>
-        <th>Course Name</th>
-        <th>Class Name</th>
-        <th>Instructor</th>
-        <th>Enrollment</th>
-        <th>Schedule</th>
+        <th><button type="button" class="@GetSortClass("CourseCode")" value="CourseCode">Course Code</button></th>
+        <th><button type="button" class="@GetSortClass("CourseName")" value="CourseName">Course Name</button></th>
+        <th><button type="button" class="@GetSortClass("ClassName")" value="ClassName">Class Name</button></th>
+        <th><button type="button" class="@GetSortClass("Instructor")" value="Instructor">Instructor</button></th>
+        <th>Enrollment</th> <!--No logical sorting system for this.-->
+        <th><button type="button" class="@GetSortClass("Schedule")" value="Schedule">Schedule</button></th>
         <th class="sticky-actions"><span class="visually-hidden">Actions</span></th>
       </tr>
     </thead>
 
     <tbody>
       @{
-        @if (!Model.AvailableClasses.Any())
+        @if (!Model.Result.Items.Any())
         {
           <tr>
             <td colspan="7" class="text-center text-secondary py-4">
@@ -27,7 +66,7 @@
         }
         else
         {
-          foreach (var courseClass in Model.AvailableClasses)
+          foreach (var courseClass in Model.Result.Items)
           {
             <tr>
               <td>@courseClass.CourseCode</td>
@@ -50,4 +89,48 @@
       }
     </tbody>
   </table>
+</div>
+<!--END TABLE-->
+
+<div class="card-footer">
+  <div class="row g-2 justify-content-center justify-content-sm-between">
+    <div class="col-auto d-flex align-items-center">
+      <p class="m-0 text-secondary">Showing <strong>@firstEntry to @lastEntry</strong> of <strong>@totalCount entries</strong></p>
+    </div>
+    <div class="col-auto">
+      <!-- BEGIN PAGINATION -->
+      <nav aria-label="Available classes pagination">
+        <ul class="pagination m-0 ms-auto">
+          <li class="page-item">
+            <button type="button" class="page-link" value="@previousPage" disabled="@disablePrevious" aria-label="Previous page">
+              <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false" class="icon"><path d="M15 6l-6 6l6 6" /></svg>
+            </button>
+          </li>
+          @{
+            for (int pageNumber = 1; pageNumber <= totalPages; pageNumber++)
+            {
+              string pageClass = "page-item";
+
+              if (pageNumber == Model.Request.PageNumber)
+              {
+                pageClass += " active";
+              }
+
+              <li class="@pageClass">
+                <button type="button" class="page-link" value="@pageNumber">
+                  @pageNumber
+                </button>
+              </li>
+            }
+          }
+          <li class="page-item">
+            <button type="button" class="page-link" value="@nextPage" disabled="@disableNext" aria-label="Next page">
+              <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false" class="icon"><path d="M9 6l6 6l-6 6" /></svg>
+            </button>
+          </li>
+        </ul>
+      </nav>
+      <!-- END PAGINATION -->
+    </div>
+  </div>
 </div>

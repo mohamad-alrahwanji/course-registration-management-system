@@ -34,5 +34,7 @@ namespace CourseRegistration.BL.Managers
         internal PagedResult<Class> GetPaged(PagedRequest request) => _classRepository.GetPaged(request);
 
         internal Class? GetById(int id) => _classRepository.GetById(id);
+
+        internal PagedResult<Class> GetPagedAvailable(PagedRequest request, int studentId) => _classRepository.GetPagedAvailable(request, studentId);
     }
 }

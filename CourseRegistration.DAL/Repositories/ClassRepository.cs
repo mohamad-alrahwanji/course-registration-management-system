@@ -28,5 +28,7 @@ namespace CourseRegistration.DAL.Repositories
         public PagedResult<Class> GetPaged(PagedRequest request) => ClassDataProvider.GetPaged(request);
 
         public Class? GetById(int id) => ClassDataProvider.GetById(id);
+
+        public PagedResult<Class> GetPagedAvailable(PagedRequest request, int studentId) => ClassDataProvider.GetPagedAvailable(request, studentId);
     }
 }

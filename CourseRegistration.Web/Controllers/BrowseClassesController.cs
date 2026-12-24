@@ -2,6 +2,7 @@
 using CourseRegistration.Entities;
 using CourseRegistration.Web.Models;
 using Framework.Common.Exceptions;
+using Framework.Common.Pagination;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using System.Security.Claims;
@@ -21,16 +22,38 @@ namespace CourseRegistration.Web.Controllers
 
             var student = StudentService.GetByUserId(userId);
 
+            PagedRequest request = new();
+            PagedResult<Class> result = ClassService.GetPagedAvailable(request, student.Id);
             var activeRegistrations = RegistrationService.GetActiveByStudentId(student.Id);
-            var availableClasses = ClassService.GetActive().Where(courseClass => !activeRegistrations.Any(registration =>  registration.ClassId == courseClass.Id)).ToList();
 
             BrowseClassesViewModel model = new BrowseClassesViewModel
             {
                 ActiveRegistrations = activeRegistrations,
-                AvailableClasses = availableClasses
+                Request = request,
+                Result = result
             };
 
             return View(model);
+        }
+
+        [HttpGet]
+        public IActionResult Search(PagedRequest request)
+        {
+            if (!int.TryParse(User.FindFirstValue(ClaimTypes.NameIdentifier), out int userId))
+            {
+                return Forbid();
+            }
+
+            var student = StudentService.GetByUserId(userId);
+            PagedResult<Class> result = ClassService.GetPagedAvailable(request, student.Id);
+
+            BrowseClassesViewModel model = new BrowseClassesViewModel
+            {
+                Request = request,
+                Result = result
+            };
+
+            return PartialView("_BrowseClassesTable", model);
         }
 
         [HttpPost]

@@ -210,5 +210,29 @@ namespace CourseRegistration.BL.Services
                 throw new BusinessException("An error occurred while retrieving the class. Please contact the system admin.", ex);
             }
         }
+
+        public static PagedResult<Class> GetPagedAvailable(PagedRequest request, int studentId)
+        {
+            try
+            {
+                if (request.PageNumber < 1)
+                {
+                    request.PageNumber = 1;
+                }
+
+                request.PageSize = Math.Clamp(request.PageSize, 1, 100);
+
+                request.SearchText = request.SearchText?.Trim() ?? string.Empty;
+
+                return _manager.GetPagedAvailable(request, studentId);
+            }
+            catch (Exception ex)
+            {
+                LoggingHelper.LogError(LoggingTypes.Exception,
+                    "Exception occurred while retrieving paginated classes. Please refer to exception details.", ex);
+
+                throw new BusinessException("An error occurred while retrieving classes. Please contact the system administrator.", ex);
+            }
+        }
     }
 }
