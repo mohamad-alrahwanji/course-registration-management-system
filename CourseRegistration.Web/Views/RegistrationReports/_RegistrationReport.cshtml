@@ -1,5 +1,17 @@
 ﻿@model RegistrationReportViewModel
 
+@{
+  string GetSortClass(string column)
+  {
+    if (Model.ColumnToSort == column)
+    {
+      return Model.SortDescending ? "table-sort desc" : "table-sort asc";
+    }
+
+    return "table-sort";
+  }
+}
+
 <div class="card">
   <div class="card-header">
     <h2 class="card-title">Registration Reports</h2>
@@ -38,15 +50,15 @@
     <table class="table card-table table-vcenter text-nowrap datatable">
       <thead>
         <tr>
-          <th><button type="button" class="table-sort" value="CourseCode">Course Code</button></th>
-          <th><button type="button" class="table-sort" value="CourseName">Course Name</button></th>
-          <th><button type="button" class="table-sort" value="ClassName">Class Name</button></th>
-          <th><button type="button" class="table-sort" value="Instructor">Instructor</button></th>
-          <th><button type="button" class="table-sort" value="Capacity">Capacity</button></th>
-          <th><button type="button" class="table-sort" value="RegisteredCount">Registered</button></th>
-          <th><button type="button" class="table-sort" value="StartDate">Start Date</button></th>
-          <th><button type="button" class="table-sort" value="EndDate">End Date</button></th>
-          <th><button type="button" class="table-sort" value="Schedule">Schedule</button></th>
+          <th><button type="button" class="@GetSortClass("CourseCode")" value="CourseCode">Course Code</button></th>
+          <th><button type="button" class="@GetSortClass("CourseName")" value="CourseName">Course Name</button></th>
+          <th><button type="button" class="@GetSortClass("ClassName")" value="ClassName">Class Name</button></th>
+          <th><button type="button" class="@GetSortClass("Instructor")" value="Instructor">Instructor</button></th>
+          <th><button type="button" class="@GetSortClass("Capacity")" value="Capacity">Capacity</button></th>
+          <th><button type="button" class="@GetSortClass("RegisteredCount")" value="RegisteredCount">Registered</button></th>
+          <th><button type="button" class="@GetSortClass("StartDate")" value="StartDate">Start Date</button></th>
+          <th><button type="button" class="@GetSortClass("EndDate")" value="EndDate">End Date</button></th>
+          <th><button type="button" class="@GetSortClass("Schedule")" value="Schedule">Schedule</button></th>
           <th class="sticky-actions"><span class="visually-hidden">View</span></th>
         </tr>
       </thead>

@@ -1,5 +1,6 @@
 ﻿using CourseRegistration.DAL.DataProviders;
 using CourseRegistration.Entities;
+using Framework.Common.Pagination;
 using Framework.Common.Results;
 
 namespace CourseRegistration.DAL.Repositories
@@ -17,5 +18,7 @@ namespace CourseRegistration.DAL.Repositories
         public List<Registration> GetActiveByStudentId(int studentId) => RegistrationDataProvider.GetActiveByStudentId(studentId);
 
         public List<RegistrationReport> GetByClassId(int classId) => RegistrationDataProvider.GetByClassId(classId);
+
+        public PagedResult<Registration> GetPaged(PagedRequest request, int studentId) => RegistrationDataProvider.GetPaged(request, studentId);
     }
 }

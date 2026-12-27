@@ -45,8 +45,12 @@
   </div>
 </div>
 
+<input type="hidden" id="columnToSort" value="@Model.Request.ColumnToSort" />
+
+<input type="hidden" id="sortDescending" value="@Model.Request.SortDescending.ToString()" />
+
 <script src="~/js/management.js" asp-append-version="true"></script>
 
 <script>
-  initializeManagement("/Students/Search", "studentsTable");
+  initializeManagement("/Students/Search", "studentTable");
 </script>

@@ -22,7 +22,10 @@ namespace CourseRegistration.Web.Controllers
 
             var student = StudentService.GetByUserId(userId);
 
-            PagedRequest request = new();
+            PagedRequest request = new()
+            {
+                ColumnToSort = "Id"
+            };
             PagedResult<Class> result = ClassService.GetPagedAvailable(request, student.Id);
             var activeRegistrations = RegistrationService.GetActiveByStudentId(student.Id);
 

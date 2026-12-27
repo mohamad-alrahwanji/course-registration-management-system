@@ -16,7 +16,10 @@ namespace CourseRegistration.Web.Controllers
         [HttpGet]
         public IActionResult Index()
         {
-            PagedRequest request = new PagedRequest();
+            PagedRequest request = new()
+            {
+                ColumnToSort = "Id"
+            };
             PagedResult<User> result = UserService.GetPaged(request);
 
             UserListViewModel model = new UserListViewModel()

@@ -4,6 +4,7 @@ using Framework.Common.Exceptions;
 using Microsoft.Data.SqlClient;
 using Framework.Common.Results;
 using System.Data;
+using Framework.Common.Pagination;
 
 namespace CourseRegistration.DAL.DataProviders
 {
@@ -201,6 +202,81 @@ namespace CourseRegistration.DAL.DataProviders
             {
                 throw new DataProviderException("SQL error occurred while retrieving registrations by class ID. Please refer to exception details.", ex);
             }
+        }
+
+        internal static PagedResult<Registration> GetPaged(PagedRequest request, int studentId)
+        {
+            try
+            {
+                PagedResult<Registration> result = new();
+
+                string sortColumn = request.ColumnToSort switch
+                {
+                    "Id" => "Id",
+                    "CourseCode" => "CourseCode",
+                    "CourseName" => "CourseName",
+                    "ClassName" => "ClassName",
+                    "Instructor" => "Instructor",
+                    "Schedule" => "Schedule",
+                    "RegistrationDate" => "RegistrationDate",
+                    "Status" => "Status",
+                    _ => "Id"
+                };
+
+                string sortDirection = request.SortDescending ? "Desc" : "Asc";
+
+                int offset = (request.PageNumber - 1) * request.PageSize;
+
+                string orderBy = $"{sortColumn} {sortDirection}";
+
+                if(sortColumn != "Id")
+                {
+                    orderBy += ", Id Desc";
+                }
+
+                using SqlConnection connection = new(SQLServerHelper.DbConnectionString);
+                connection.Open();
+
+                using SqlCommand command = new("Select Count(*) from Registrations where Registrations.StudentId = @StudentId; " +
+                    "Select Classes.Schedule, Courses.CourseCode, Courses.CourseName, Classes.ClassName, Classes.Instructor, Registrations.Id, " +
+                    "Registrations.RegistrationDate, Registrations.Status From Registrations Inner Join Classes On Registrations.ClassId = Classes.Id " +
+                    $"Inner Join Courses On Classes.CourseId = Courses.Id Where Registrations.StudentId = @StudentId Order By {orderBy} " +
+                    $"Offset {offset} Rows Fetch Next @Pagesize Rows Only", connection);
+
+                command.Parameters.AddWithValue("@StudentId", studentId);
+                command.Parameters.AddWithValue("@PageSize", request.PageSize);
+
+                using SqlDataReader reader = command.ExecuteReader();
+
+                if(reader.Read())
+                {
+                    result.TotalCount = reader.GetInt32(0);
+                }
+
+                reader.NextResult();
+
+                while(reader.Read())
+                {
+                    Registration registration = new Registration()
+                    {
+                        Id = (int)reader["Id"],
+                        RegistrationDate = (DateTime)reader["RegistrationDate"],
+                        Status = (string)reader["Status"],
+                        CourseCode = (string)reader["CourseCode"],
+                        CourseName = (string)reader["CourseName"],
+                        ClassName = (string)reader["ClassName"],
+                        Instructor = (string)reader["Instructor"],
+                        Schedule = (string)reader["Schedule"]
+                    };
+                    result.Items.Add(registration);
+                }
+
+                return result;
+            }
+            catch(Exception ex)
+            {
+                throw new DataProviderException("SQL error occurred while retrieving registrations. Please refer to exception details.", ex);
+            }           
         }
     }
 }

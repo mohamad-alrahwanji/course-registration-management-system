@@ -1,12 +1,13 @@
 ﻿function initializeManagement(searchUrl, tableId) {
 
-    var columnToSort = "Id";
-    var sortDescending = false;
+    var columnToSort = document.getElementById("columnToSort").value;
+    var sortDescending = document.getElementById("sortDescending").value === "True";
 
-    async function loadUsers(pageNumber) {
-        var searchText = document.getElementById("searchText").value;
+    async function loadTable(pageNumber) {
+        var searchInput = document.getElementById("searchText");
+        var searchText = searchInput != null ? searchInput.value : "";
         var pageSizeInput = document.getElementById("pageSize");
-        var pageSize = parseInt(pageSizeInput.value, 10);
+        var pageSize = pageSizeInput != null ? parseInt(pageSizeInput.value, 10) : 10;
 
         if (isNaN(pageSize)) {
             pageSize = 10;
@@ -19,7 +20,9 @@
             pageSize = 100;
         }
 
-        pageSizeInput.value = pageSize;
+        if (pageSizeInput != null) {
+            pageSizeInput.value = pageSize;
+        }
 
         var response = await fetch(searchUrl + "?SearchText=" + encodeURIComponent(searchText) +
             "&PageNumber=" + pageNumber +
@@ -32,19 +35,27 @@
         }
     }
 
-    document.getElementById("searchText").addEventListener("input", function () {
-        loadUsers(1);
-    });
+    var searchInput = document.getElementById("searchText");
 
-    document.getElementById("pageSize").addEventListener("change", function () {
-        loadUsers(1);
-    });
+    if (searchInput != null) {
+        searchInput.addEventListener("input", function () {
+            loadTable(1);
+        });
+    }
+
+    var pageSizeInput = document.getElementById("pageSize");
+
+    if (pageSizeInput != null) {
+        pageSizeInput.addEventListener("change", function () {
+            loadTable(1);
+        });
+    }
 
     document.getElementById(tableId).addEventListener("click", function (event) {
         var pageButton = event.target.closest("button.page-link");
 
         if (pageButton != null) {
-            loadUsers(pageButton.value);
+            loadTable(pageButton.value);
         }
 
         var sortButton = event.target.closest("button.table-sort");
@@ -58,7 +69,7 @@
                 sortDescending = false;
             }
 
-            loadUsers(1);
+            loadTable(1);
         }
     });
 }
