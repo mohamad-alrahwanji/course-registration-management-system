@@ -276,7 +276,7 @@ namespace CourseRegistration.DAL.DataProviders
             catch(Exception ex)
             {
                 throw new DataProviderException("SQL error occurred while retrieving registrations. Please refer to exception details.", ex);
-            }           
+            }
         }
     }
 }

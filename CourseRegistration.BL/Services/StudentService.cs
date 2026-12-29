@@ -163,7 +163,7 @@ namespace CourseRegistration.BL.Services
             }
         }
 
-        public static TransactionResult UpdateStudentProfile(Student student, string newPassword)
+        public static TransactionResult UpdateStudentProfile(Student student, string? newPassword)
         {
             try
             {
