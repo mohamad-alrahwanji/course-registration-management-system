@@ -1,4 +1,8 @@
+using CourseRegistration.BL.Services;
+using CourseRegistration.Entities;
+using Microsoft.AspNetCore.Authentication;
 using Microsoft.AspNetCore.Authentication.Cookies;
+using System.Security.Claims;
 namespace CourseRegistration.Web
 {
     public class Program
@@ -15,6 +19,23 @@ namespace CourseRegistration.Web
                 {
                     options.LoginPath = "/Account/Login";
                     options.AccessDeniedPath = "/Account/AccessDenied";
+                    options.Events.OnValidatePrincipal = async context =>
+                    {
+                        if (!int.TryParse(context.Principal?.FindFirstValue(ClaimTypes.NameIdentifier), out int userId))
+                        {
+                            context.RejectPrincipal();
+                            await context.HttpContext.SignOutAsync();
+                            return;
+                        }
+
+                        User? user = UserService.GetById(userId);
+
+                        if (user == null || !user.IsActive)
+                        {
+                            context.RejectPrincipal();
+                            await context.HttpContext.SignOutAsync();
+                        }
+                    };
                 });
 
             var app = builder.Build();
