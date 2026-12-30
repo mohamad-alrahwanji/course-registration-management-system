@@ -74,6 +74,7 @@ namespace CourseRegistration.Web.Controllers
 
                 if (result.IsSucceeded)
                 {
+                    TempData["Success"] = "Your profile has been updated successfully.";
                     return RedirectToAction("Index");
                 }
 

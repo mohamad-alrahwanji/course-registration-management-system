@@ -13,6 +13,14 @@
             <div asp-validation-summary="ModelOnly" class="text-danger"></div>
 
             <h2 class="mb-4">My Account</h2>
+
+            @if (TempData["Success"] != null)
+            {
+              <div class="alert alert-success" role="alert">
+                @TempData["Success"]
+              </div>
+            }
+
             <h2 class="card-title">Profile Details</h2>
 
             <div class="row g-3">
