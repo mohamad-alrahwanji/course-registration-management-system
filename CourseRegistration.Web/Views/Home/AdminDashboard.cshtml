@@ -1,0 +1,109 @@
+﻿@model AdminHomeViewModel
+
+@{
+  ViewData["Title"] = "Home";
+}
+
+<div class="page-wrapper">
+  <main id="content" class="d-flex flex-column flex-fill">
+    <div class="page-body">
+      <div class="container-xl">
+        <div class="row row-cards">
+
+          <div class="col-12">
+            <div class="card">
+              <div class="card-body py-5">
+                <h1>Welcome, @Model.FullName!</h1>
+                <p class="text-secondary">
+                  Course Registration Management System
+                </p>
+                <div class="text-secondary">
+                  @DateTime.Now.ToString("dddd, dd MMMM yyyy")
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="col-md-6">
+            <div class="card h-100">
+              <div class="card-header">
+                <h3 class="card-title">Most Populated Classes</h3>
+              </div>
+
+              <div class="card-body">
+                @if (Model.MostPopulatedClasses.Count == 0)
+                {
+                  <p class="text-secondary">No active classes found.</p>
+                }
+                else
+                {
+                  <div class="space-y">
+                    @foreach (var courseClass in Model.MostPopulatedClasses)
+                    {
+                      int percentage = (int)Math.Round((double)courseClass.RegisteredCount / courseClass.Capacity * 100);
+
+                      <div>
+                        <div class="d-flex justify-content-between mb-2">
+                          <strong>@courseClass.CourseCode - @courseClass.ClassName</strong>
+                          <span class="text-secondary">
+                            @courseClass.RegisteredCount / @courseClass.Capacity
+                          </span>
+                        </div>
+
+                        <div class="progress">
+                          <div class="progress-bar" style="width: @(percentage)%" role="progressbar" aria-valuenow="@percentage" aria-valuemin="0" aria-valuemax="100" aria-label="Class enrollment">
+                            <span class="visually-hidden">@(percentage)% occupied</span>
+                          </div>
+                        </div>
+                      </div>
+                    }
+                  </div>
+                }
+              </div>
+            </div>
+          </div>
+
+          <div class="col-md-6">
+            <div class="card h-100">
+              <div class="card-header">
+                <h3 class="card-title">Least Populated Classes</h3>
+              </div>
+
+              <div class="card-body">
+                @if (Model.LeastPopulatedClasses.Count == 0)
+                {
+                  <p class="text-secondary">No active classes found.</p>
+                }
+                else
+                {
+                  <div class="space-y">
+                    @foreach (var courseClass in Model.LeastPopulatedClasses)
+                    {
+                      int percentage = (int)Math.Round((double)courseClass.RegisteredCount / courseClass.Capacity * 100);
+
+                      <div>
+                        <div class="d-flex justify-content-between mb-2">
+                          <strong>@courseClass.CourseCode - @courseClass.ClassName</strong>
+                          <span class="text-secondary">
+                            @courseClass.RegisteredCount / @courseClass.Capacity
+                          </span>
+                        </div>
+
+                        <div class="progress">
+                          <div class="progress-bar" style="width: @(percentage)%" role="progressbar" aria-valuenow="@percentage" aria-valuemin="0" aria-valuemax="100" aria-label="Class enrollment">
+                            <span class="visually-hidden">@(percentage)% occupied</span>
+                          </div>
+                        </div>
+                      </div>
+                    }
+                  </div>
+                }
+              </div>
+            </div>
+          </div>
+
+        </div>
+      </div>
+    </div>
+  </main>
+</div>
