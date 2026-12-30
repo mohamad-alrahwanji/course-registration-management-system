@@ -1,4 +1,8 @@
-﻿<!doctype html>
+﻿@{
+  string? currentController = ViewContext.RouteData.Values["controller"]?.ToString();
+}
+
+<!doctype html>
 <html lang="en" data-bs-navbar-position="vertical" data-bs-layout="fluid">
 <head>
   <!-- BEGIN META -->
@@ -50,7 +54,7 @@
         <!-- BEGIN NAVBAR MENU -->
         <nav class="collapse navbar-collapse" id="sidebar-menu" aria-label="Sidebar">
           <ul class="navbar-nav pt-lg-3">
-            <li class="nav-item">
+            <li class="nav-item @(currentController == "Home" ? "active" : "")">
               <a class="nav-link" asp-controller="Home" asp-action="Index">
                 <span class="nav-link-icon">
                   <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="icon icon-tabler icons-tabler-outline icon-tabler-home"><path stroke="none" d="M0 0h24v24H0z" fill="none" /><path d="M5 12l-2 0l9 -9l9 9l-2 0" /><path d="M5 12v7a2 2 0 0 0 2 2h10a2 2 0 0 0 2 -2v-7" /><path d="M9 21v-6a2 2 0 0 1 2 -2h2a2 2 0 0 1 2 2v6" /></svg>
@@ -60,7 +64,7 @@
             </li>
             @if (User.IsInRole("Administrator"))
             {
-              <li class="nav-item">
+              <li class="nav-item @(currentController == "Users" ? "active" : "")">
                 <a class="nav-link" asp-controller="Users" asp-action="Index">
                   <span class="nav-link-icon">
                     <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="icon icon-tabler icons-tabler-outline icon-tabler-users"><path stroke="none" d="M0 0h24v24H0z" fill="none" /><path d="M5 7a4 4 0 1 0 8 0a4 4 0 1 0 -8 0" /><path d="M3 21v-2a4 4 0 0 1 4 -4h4a4 4 0 0 1 4 4v2" /><path d="M16 3.13a4 4 0 0 1 0 7.75" /><path d="M21 21v-2a4 4 0 0 0 -3 -3.85" /></svg>
@@ -68,7 +72,7 @@
                   <span class="nav-link-title">Users</span>
                 </a>
               </li>
-              <li class="nav-item">
+              <li class="nav-item @(currentController == "Students" ? "active" : "")">
                 <a class="nav-link" asp-controller="Students" asp-action="Index">
                   <span class="nav-link-icon">
                     <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="icon icon-tabler icons-tabler-outline icon-tabler-school"><path stroke="none" d="M0 0h24v24H0z" fill="none" /><path d="M22 9l-10 -4l-10 4l10 4l10 -4v6" /><path d="M6 10.6v5.4a6 3 0 0 0 12 0v-5.4" /></svg>
@@ -76,7 +80,7 @@
                   <span class="nav-link-title">Students</span>
                 </a>
               </li>
-              <li class="nav-item">
+              <li class="nav-item @(currentController == "Courses" ? "active" : "")">
                 <a class="nav-link" asp-controller="Courses" asp-action="Index">
                   <span class="nav-link-icon">
                     <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="icon icon-tabler icons-tabler-outline icon-tabler-book"><path stroke="none" d="M0 0h24v24H0z" fill="none" /><path d="M3 19a9 9 0 0 1 9 0a9 9 0 0 1 9 0" /><path d="M3 6a9 9 0 0 1 9 0a9 9 0 0 1 9 0" /><path d="M3 6l0 13" /><path d="M12 6l0 13" /><path d="M21 6l0 13" /></svg>
@@ -84,7 +88,7 @@
                   <span class="nav-link-title">Courses</span>
                 </a>
               </li>
-              <li class="nav-item">
+              <li class="nav-item @(currentController == "Classes" ? "active" : "")">
                 <a class="nav-link" asp-controller="Classes" asp-action="Index">
                   <span class="nav-link-icon">
                     <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="icon icon-tabler icons-tabler-outline icon-tabler-calendar"><path stroke="none" d="M0 0h24v24H0z" fill="none" /><path d="M4 7a2 2 0 0 1 2 -2h12a2 2 0 0 1 2 2v12a2 2 0 0 1 -2 2h-12a2 2 0 0 1 -2 -2v-12" /><path d="M16 3v4" /><path d="M8 3v4" /><path d="M4 11h16" /></svg>
@@ -92,7 +96,7 @@
                   <span class="nav-link-title">Classes</span>
                 </a>
               </li>
-              <li class="nav-item">
+              <li class="nav-item @(currentController == "RegistrationReports" ? "active" : "")">
                 <a class="nav-link" asp-controller="RegistrationReports" asp-action="Index">
                   <span class="nav-link-icon">
                     <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="icon icon-tabler icons-tabler-outline icon-tabler-report"><path stroke="none" d="M0 0h24v24H0z" fill="none" /><path d="M8 5h-2a2 2 0 0 0 -2 2v12a2 2 0 0 0 2 2h5.697" /><path d="M18 14v4h4" /><path d="M18 11v-4a2 2 0 0 0 -2 -2h-2" /><path d="M8 5a2 2 0 0 1 2 -2h2a2 2 0 0 1 2 2a2 2 0 0 1 -2 2h-2a2 2 0 0 1 -2 -2" /><path d="M14 18a4 4 0 1 0 8 0a4 4 0 1 0 -8 0" /><path d="M8 11h4" /><path d="M8 15h3" /></svg>
@@ -103,7 +107,7 @@
             }
             else if (User.IsInRole("Student"))
             {
-              <li class="nav-item">
+              <li class="nav-item @(currentController == "BrowseClasses" ? "active" : "")">
                 <a class="nav-link" asp-controller="BrowseClasses" asp-action="Index">
                   <span class="nav-link-icon">
                     <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="icon icon-tabler icons-tabler-outline icon-tabler-calendar"><path stroke="none" d="M0 0h24v24H0z" fill="none" /><path d="M4 7a2 2 0 0 1 2 -2h12a2 2 0 0 1 2 2v12a2 2 0 0 1 -2 2h-12a2 2 0 0 1 -2 -2v-12" /><path d="M16 3v4" /><path d="M8 3v4" /><path d="M4 11h16" /></svg>
@@ -111,7 +115,7 @@
                   <span class="nav-link-title">Browse Classes</span>
                 </a>
               </li>
-              <li class="nav-item">
+              <li class="nav-item @(currentController == "RegistrationHistory" ? "active" : "")">
                 <a class="nav-link" asp-controller="RegistrationHistory" asp-action="Index">
                   <span class="nav-link-icon">
                     <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="icon icon-tabler icons-tabler-outline icon-tabler-report"><path stroke="none" d="M0 0h24v24H0z" fill="none" /><path d="M8 5h-2a2 2 0 0 0 -2 2v12a2 2 0 0 0 2 2h5.697" /><path d="M18 14v4h4" /><path d="M18 11v-4a2 2 0 0 0 -2 -2h-2" /><path d="M8 5a2 2 0 0 1 2 -2h2a2 2 0 0 1 2 2a2 2 0 0 1 -2 2h-2a2 2 0 0 1 -2 -2" /><path d="M14 18a4 4 0 1 0 8 0a4 4 0 1 0 -8 0" /><path d="M8 11h4" /><path d="M8 15h3" /></svg>
